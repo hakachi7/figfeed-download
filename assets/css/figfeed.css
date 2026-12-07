@@ -103,3 +103,15 @@
 :root[theme="figfeed"] .about-link-btn { border-radius: 99px; }
 :root[theme="figfeed"] .about-link-primary { background: #0a0a0a; color: #fff; }
 :root[theme="figfeed"] .about-footer-note { line-height: 1.7; }
+
+/* seletor deslizante (Individual/Múltiplo e outros): a pílula branca é o ::before */
+:root[theme="figfeed"] :is(.mode-toggle-group, .preset-toggle-group)::before {
+	background: #ffffff;
+	border-radius: 99px;
+	box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+}
+:root[theme="figfeed"] .mode-btn.active,
+:root[theme="figfeed"] .preset-toggle-group > button.active { background: transparent !important; box-shadow: none !important; color: #0a0a0a; }
+:root[theme="figfeed"] .preset-toggle-group { background: #f4f4f4; border-radius: 99px; }
+:root[theme="figfeed"] .preset-toggle-group > button { border-radius: 99px; }
+:root[theme="figfeed"] .mode-btn:focus-visible { outline: 2px solid #32A350; outline-offset: 2px; }

@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fotos e Instagram · Fig.Feed Download</title>
+<style>
+:root{--bg:#fff;--fg:#0a0a0a;--muted:#7a7a7a;--line:#e7e7e7;--soft:#f4f4f4;--panel:#f4f3f0;--g:#32A350;--gl:#d9f5de;--gt:#216e39;--o:#9a5b12;--ol:#fdf3e6;--err:#c4281c;--errl:#fdecea;--mono:Menlo,Consolas,monospace}
+*{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
+:root{display:block;background:var(--bg);color:var(--fg)}
+.dlroot{font-family:Inter,"Helvetica Neue",Arial,sans-serif;font-size:14px;line-height:1.4;-webkit-font-smoothing:antialiased;padding-bottom:80px}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;background:none;border:0}
+a{color:inherit}
+.st{display:flex;align-items:center;gap:10px;border:1px solid var(--line);background:#fafafa;border-radius:99px;padding:10px 16px;font-size:14px;color:#555;white-space:nowrap;overflow:hidden}
+.st i{width:8px;height:8px;border-radius:50%;background:#c9c9c9;flex:none}
+.st.on i{background:var(--g);box-shadow:0 0 0 4px rgba(50,163,80,.18)}
+.st.off i{background:#e44b3a}
+.st small{color:#9a9a9a;font-size:13px;overflow:hidden;text-overflow:ellipsis}
+.hp{border:1px solid var(--line);border-radius:99px;padding:9px 16px;display:inline-flex;align-items:center;gap:7px;font-weight:500;background:#fff;font-size:14px;white-space:nowrap}
+.hp:hover{background:var(--soft)}.hp.on{background:var(--fg);color:#fff;border-color:var(--fg)}
+.pill{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:42px;padding:0 18px;border-radius:99px;border:1px solid var(--line);font-weight:500;font-size:14px;background:#fff;white-space:nowrap}
+.pill:hover{background:var(--soft)}.pill.dk{background:var(--fg);color:#fff;border-color:var(--fg)}.pill.dk:hover{background:#222}a.pill{text-decoration:none}
+.pill[disabled]{opacity:.45;cursor:default}
+.lnk{text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.hero{text-align:center;padding:36px 16px 0}
+.wm{display:flex;align-items:center;justify-content:center;gap:.2em;font-size:clamp(64px,9vw,128px);font-weight:500;letter-spacing:-.055em;line-height:.9;position:relative;width:max-content;margin:0 auto}
+.wm .photo{width:.78em;height:.98em;border-radius:.08em;background:url(/app/img/bolinhas.jpg) center/cover}
+.stk{position:absolute;right:-.3em;top:-.3em;transform:rotate(8deg);background:var(--fg);color:#9be9a8;font-family:var(--mono);font-size:13px;letter-spacing:.08em;padding:.5em .8em;border-radius:8px;font-weight:600}
+.hero h1{font-size:clamp(21px,2.2vw,28px);font-weight:500;letter-spacing:-.02em;margin:30px auto 8px}
+.hero .lead{font-size:17px;color:#555;line-height:1.55}
+.wrap{max-width:1080px;margin:0 auto;padding:0 16px}
+.box{max-width:860px;margin:28px auto 0;display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:99px;padding:8px 8px 8px 24px;background:#fff;box-shadow:0 14px 40px rgba(0,0,0,.06)}
+.box:focus-within,.box.ok{border-color:var(--fg)}
+.box input{flex:1;min-width:0;border:none;outline:none;font-size:16px;background:none}
+.box input::placeholder{color:#a5a5a5}
+.box .x{font-size:13px;color:var(--muted);border:1px solid var(--line);border-radius:99px;padding:8px 14px}
+.box .pill{height:50px;padding:0 28px;font-size:15px}
+.chips{display:flex;justify-content:center;gap:8px;margin-top:16px;flex-wrap:wrap}
+.chip{font-size:13px;color:#555;background:var(--soft);padding:7px 13px;border-radius:99px}
+.lab{font-family:var(--mono);font-size:12px;color:#8a8a8a;letter-spacing:.04em;display:block;margin-bottom:10px;text-transform:uppercase}
+.det{max-width:860px;margin:14px auto 0;display:flex;align-items:center;gap:10px;font-size:14px;color:#555;flex-wrap:wrap}
+.tag{display:inline-flex;align-items:center;gap:7px;background:var(--gl);color:var(--gt);font-weight:600;font-size:13px;padding:6px 12px;border-radius:99px;text-transform:capitalize}
+.tag i{width:8px;height:8px;border-radius:50%;background:var(--g)}
+.card{margin:20px auto 0;background:#fff;border-radius:24px;box-shadow:0 40px 90px rgba(0,0,0,.10),0 0 0 1px rgba(0,0,0,.06);overflow:hidden}
+.tabs{display:flex;gap:6px;padding:14px 18px;border-bottom:1px solid #efefef;overflow-x:auto}
+.tab{padding:9px 16px;border-radius:99px;font-size:14px;color:#666;font-weight:500;white-space:nowrap}
+.tab:hover{background:var(--soft)}
+.tab.on{background:var(--fg);color:#fff}
+.tab small{font-family:var(--mono);font-size:11px;color:#a5a5a5;margin-left:6px}.tab.on small{color:#9be9a8}
+.in{display:grid;grid-template-columns:300px 1fr;gap:36px;padding:28px}
+.ph{width:100%;aspect-ratio:4/5;border-radius:14px;background:var(--soft) center/cover;position:relative;overflow:hidden}
+.ph img{width:100%;height:100%;object-fit:cover;display:block}
+.ph span{position:absolute;background:rgba(255,255,255,.92);font-size:12px;font-weight:600;padding:5px 9px;border-radius:99px}
+.who{display:flex;align-items:center;gap:10px;margin-top:14px;min-width:0}
+.who i{width:36px;height:36px;border-radius:50%;background:url(/app/img/bolinhas.jpg) center/cover;box-shadow:0 0 0 2px #fff,0 0 0 3px #ddd;flex:none}
+.who b{display:block;font-size:14px;font-weight:600}
+.who small{color:var(--muted);font-size:12.5px;display:block;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.sec{margin-bottom:22px}
+.seg{display:inline-flex;background:var(--soft);border-radius:99px;padding:4px;gap:2px;flex-wrap:wrap}
+.seg button{padding:9px 18px;border-radius:99px;font-size:14px;color:#666;font-weight:500}
+.seg button.on{background:#fff;color:var(--fg);box-shadow:0 1px 3px rgba(0,0,0,.1)}
+.ql{display:flex;flex-direction:column;gap:8px}
+.q{display:flex;align-items:center;gap:12px;border:1px solid var(--line);border-radius:14px;padding:13px 16px;font-size:15px;text-align:left;width:100%}
+.q.on{border-color:var(--fg);box-shadow:inset 0 0 0 1px var(--fg)}
+.q .rd{width:18px;height:18px;border-radius:50%;border:1.5px solid #cfcfcf;flex:none}
+.q.on .rd{border:5px solid var(--fg)}
+.q .hd{font-size:11px;font-weight:600;background:var(--gl);color:var(--gt);padding:2px 8px;border-radius:99px}
+.q .sz{margin-left:auto;font-family:var(--mono);font-size:12px;color:#8a8a8a}
+.bar{height:6px;border-radius:99px;background:#eeeeea;width:90px;overflow:hidden;flex:none}
+.bar i{display:block;height:100%;border-radius:99px;background:var(--g)}
+.acts{display:flex;gap:10px;margin-top:6px;flex-wrap:wrap}
+.acts .pill{height:52px;padding:0 26px;font-size:15px}
+.acts .pill.dk{flex:1;position:relative;overflow:hidden}
+.acts .pill.dk .pg{position:absolute;left:0;top:0;bottom:0;background:#2b2b2b;transition:width .3s}
+.acts .pill.dk span{position:relative}
+.strip{display:flex;gap:8px;padding:0 28px 28px;flex-wrap:wrap}
+.mi{width:96px;aspect-ratio:4/5;border-radius:10px;background:var(--soft);position:relative;overflow:hidden}
+.mi img{width:100%;height:100%;object-fit:cover}
+.mi .ck{position:absolute;left:7px;top:7px;width:22px;height:22px;border-radius:50%;background:var(--fg);color:#fff;display:grid;place-items:center;font-size:11px;font-weight:700}
+.mi.off img{opacity:.45}.mi.off .ck{background:rgba(255,255,255,.75);border:1.5px solid #fff;color:transparent}
+.mi .t{position:absolute;right:6px;bottom:6px;background:rgba(10,10,10,.75);color:#fff;font-size:10px;padding:2px 6px;border-radius:99px}
+.mi.st9{aspect-ratio:9/16}
+.hl{display:flex;gap:18px;padding:22px 28px 6px;overflow-x:auto}
+.hl button{text-align:center;font-size:12px;color:#555;width:70px;flex:none}
+.hl i{display:block;width:64px;height:64px;margin:0 auto 6px;border-radius:50%;background:var(--soft) center/cover;box-shadow:0 0 0 2px #fff,0 0 0 3.5px #ddd}
+.hl button.on i{box-shadow:0 0 0 2px #fff,0 0 0 3.5px var(--fg)}
+.hl span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.msg{max-width:860px;margin:18px auto 0;border-radius:18px;padding:18px 20px;font-size:14.5px;line-height:1.5}
+.msg.err{background:var(--errl);color:var(--err)}.msg.wa{background:var(--ol);color:var(--o)}.msg.ok{background:var(--gl);color:var(--gt)}
+.msg b{display:block;font-size:15.5px;margin-bottom:2px}
+.msg .acts{margin-top:12px}.msg .pill{height:40px;font-size:14px}.msg .acts .pill.dk{flex:none}
+.load{padding:40px 28px;display:flex;align-items:center;gap:14px;color:#555}
+.spin{width:22px;height:22px;border-radius:50%;border:2.5px solid #e3e3e3;border-top-color:var(--fg);animation:sp 0.8s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+.keys{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:70px auto 0}
+.keys div{background:var(--panel);border-radius:24px;padding:28px;display:flex;flex-direction:column;gap:10px}
+.keys b.n{background:var(--fg);color:#fff;border-radius:50%;width:28px;height:28px;display:grid;place-items:center;font-size:13px;font-weight:600}
+.keys strong{font-size:18px;font-weight:600;letter-spacing:-.01em;margin-top:6px}
+.keys p{color:#555;font-size:14.5px;line-height:1.5}
+.note{text-align:center;color:#9a9a9a;font-size:12.5px;margin-top:36px}
+.offbox{max-width:860px;margin:26px auto 0;background:var(--panel);border-radius:24px;padding:30px 32px;display:grid;grid-template-columns:1fr auto;gap:24px;align-items:center}
+.offbox h3{font-size:22px;font-weight:500;letter-spacing:-.02em;margin-bottom:12px}
+.offbox ol{padding-left:20px;color:#444;font-size:14.5px;line-height:1.75}
+.offbox .side{display:flex;flex-direction:column;gap:10px;align-items:stretch}
+.offbox small{color:var(--muted);font-size:12.5px;text-align:center}
+.hist{margin-top:60px}
+.hist h2{font-size:24px;font-weight:500;letter-spacing:-.02em;margin-bottom:14px}
+.hrow{display:flex;align-items:center;gap:14px;padding:12px 0;border-top:1px solid #f0f0f0}
+.hrow i{width:44px;height:55px;border-radius:8px;background:var(--soft) center/cover;flex:none}
+.hrow div{flex:1;min-width:0}.hrow b{display:block;font-weight:600;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.hrow small{color:var(--muted);font-size:12.5px}
+.sheet{position:fixed;inset:0;background:rgba(0,0,0,.35);display:grid;place-items:center;z-index:50;padding:16px}
+.sheet .bx{background:#fff;border-radius:24px;max-width:560px;width:100%;padding:28px;max-height:90vh;overflow:auto}
+.sheet h3{font-size:22px;font-weight:500;letter-spacing:-.02em;margin-bottom:6px}
+.sheet p{color:#555;font-size:14.5px;line-height:1.55}
+.sheet ol{padding-left:20px;color:#333;font-size:14.5px;line-height:1.7;margin:14px 0}
+.sheet .acts{justify-content:flex-end}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--fg);color:#fff;border-radius:99px;padding:12px 20px;font-size:14px;z-index:60}
+@media (max-width:760px){
+ .box{padding-left:16px}.box .x{display:none}.box .pill{padding:0 18px}
+ .in{grid-template-columns:1fr;gap:22px;padding:18px}.prev{max-width:260px}
+ .keys{grid-template-columns:1fr}.offbox{grid-template-columns:1fr;padding:24px}
+ .wm{font-size:58px}.stk{font-size:10px;top:-.55em;right:-.1em}.hero{padding-top:22px}
+ .acts .pill.dk{flex-basis:100%}
+ .strip,.hl{padding-left:18px;padding-right:18px}
+}
+
+.tb{display:flex;justify-content:center;align-items:center;gap:8px;flex-wrap:wrap;margin-top:22px}
+@media (max-width:760px){.st small{display:none}}
+.hero{padding-top:18px}
+
+/* dentro do programa */
+.hero .wm,.hero h1,.hero .lead{display:none}.hero{padding-top:0}.tb{margin-top:0}
+html,body{margin:0;background:#fff}
+.dlroot{padding-top:18px}
+.offbox{display:none}
+</style></head>
+<body><div class="dlroot"><section class="hero">
+ <div class="wm">Down<div class="photo"></div>load<div class="stk">NOVO</div></div>
+ <h1>Cole o link e baixe o arquivo.</h1>
+ <p class="lead">Vídeo, foto ou só o áudio, na qualidade que você escolher.</p>
+ <div class="tb"><span class="st" id="st"><i></i><span>Procurando o motor…</span></span><button class="hp" data-go="hist">Histórico</button><button class="hp" data-go="login">Login do Instagram</button></div>
+</section>
+
+<main class="wrap">
+ <form class="box" id="form" autocomplete="off">
+  <input id="url" type="url" inputmode="url" placeholder="Cole aqui o link do post, reel, vídeo, story ou perfil" required>
+  <button type="button" class="x" id="colar">Colar</button>
+  <button class="pill dk" id="puxar">Baixar</button>
+ </form>
+ <div class="chips" id="chips"></div>
+ <div id="off" hidden></div>
+ <div id="res"></div>
+ <div id="home">
+  <div class="keys">
+   <div><b class="n">1</b><strong>Reconhece a rede sozinho</strong><p>Colou, o Download sabe se é Instagram, TikTok ou YouTube e mostra só as opções daquela rede.</p></div>
+   <div><b class="n">2</b><strong>Você escolhe a qualidade</strong><p>Do 4K ao 360p, ou só o áudio em MP3. O tamanho do arquivo aparece antes.</p></div>
+   <div><b class="n">3</b><strong>Carrossel e destaques inteiros</strong><p>Marque o que quiser e baixe tudo de uma vez, numa pasta (e num .zip, se quiser).</p></div>
+  </div>
+ </div>
+ <section class="hist" id="hist" hidden></section>
+ <p class="note">Baixe só conteúdo seu, dos seus clientes ou com autorização de quem postou.</p>
+</main></div>
+<script>
+/* Gerado a partir da página jvpereira.cc/#baixar (dlMount). Roda dentro do programa, servida pelo motor em localhost:47777. */
+(function(){
+const root=document, host={isConnected:true};
+
+const MOTOR = location.origin;
+const ZIP = 'https://jvpereira.cc/download/FigFeed-Download-Windows.zip';
+const REL = 'https://github.com/hakachi7/figfeed-download/releases/latest/download/';
+const $ = s => root.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const PLATS = ['Instagram','TikTok','YouTube','X / Twitter','Pinterest','Facebook','Kwai','+ 1.000 sites'];
+$('#chips').innerHTML = PLATS.map(p => `<span class="chip">${p}</span>`).join('');
+
+let ON = null, PING = {}, INFO = null, ST = {}, BUSY = false;
+
+async function api(rota, corpo, metodo) {
+  const r = await fetch(MOTOR + rota, {
+    method: metodo || (corpo ? 'POST' : 'GET'),
+    headers: { 'Content-Type': 'application/json', 'X-Puxa': '1' },
+    body: corpo ? JSON.stringify(corpo) : undefined
+  });
+  return r.json();
+}
+
+/* ---------- motor ligado / desligado ---------- */
+function motorUI() {
+  const st = $('#st');
+  st.className = 'st ' + (ON ? 'on' : ON === false ? 'off' : '');
+  st.querySelector('span').innerHTML = ON ? (PING.app ? 'Programa ligado' : 'Motor ligado') + ' <small>· arquivos em Downloads\\Fig.Feed</small>' : ON === false ? 'Motor desligado <small>· abra o Fig.Feed Download</small>' : 'Procurando o motor…';
+  const off = $('#off');
+  off.hidden = ON !== false;
+  if (ON === false) off.innerHTML = `<div class="offbox">
+   <div><h3>Abra o programa Fig.Feed Download</h3><ol>
+    <li>Baixe e instale o programa (botões ao lado). Se o Windows avisar "O Windows protegeu o computador", clique em <b>Mais informações → Executar assim mesmo</b>. No Mac: botão direito no app → <b>Abrir</b>.</li>
+    <li>Abra o programa. Pode fechar a janela: ele fica como um ícone perto do relógio.</li>
+    <li>Esta página liga sozinha. Dá para baixar por aqui ou pelo próprio programa.</li></ol></div>
+   <div class="side"><a class="pill dk" href="${REL}FigFeed-Download-Windows-Setup.exe">↓ Windows</a><a class="pill" href="${REL}FigFeed-Download-Mac-arm64.dmg">↓ Mac (M1 ou mais novo)</a><a class="pill" href="${REL}FigFeed-Download-Mac-x64.dmg">↓ Mac (Intel)</a><button class="pill" id="retry">Já abri, tentar de novo</button><small><a href="${ZIP}" download style="color:inherit">Versão antiga sem instalar (.zip, só Windows)</a></small></div></div>`;
+  const rt = $('#retry'); if (rt) rt.onclick = ping;
+}
+async function ping() {
+  try { PING = await api('/ping'); ON = !!PING.ok; } catch (e) { ON = false; }
+  motorUI();
+}
+ping(); const tm = setInterval(() => { if (!host.isConnected) return clearInterval(tm); if (!BUSY) ping(); }, 4000);
+
+/* ---------- link ---------- */
+function plataforma(u) {
+  try { const h = new URL(u).hostname.replace(/^www\.|^m\./, '');
+    if (/instagram\.com$/.test(h)) return 'instagram';
+    if (/tiktok\.com$/.test(h)) return 'tiktok';
+    if (/(youtube\.com|youtu\.be)$/.test(h)) return 'youtube';
+    if (/(twitter\.com|x\.com)$/.test(h)) return 'x';
+    if (/(pinterest\.|pin\.it)/.test(h)) return 'pinterest';
+    if (/(facebook\.com|fb\.watch)$/.test(h)) return 'facebook';
+    if (/kwai/.test(h)) return 'kwai';
+    return h;
+  } catch (e) { return null; }
+}
+const NOME = { instagram:'Instagram', tiktok:'TikTok', youtube:'YouTube', x:'X / Twitter', pinterest:'Pinterest', facebook:'Facebook', kwai:'Kwai' };
+const nomePlat = p => NOME[p] || p;
+
+$('#colar').onclick = async () => {
+  try { $('#url').value = (await navigator.clipboard.readText()).trim(); puxar(); }
+  catch (e) { $('#url').focus(); toast('Use Ctrl+V para colar'); }
+};
+$('#url').addEventListener('paste', () => setTimeout(puxar, 30));
+$('#form').onsubmit = e => { e.preventDefault(); puxar(); };
+
+async function puxar(aba) {
+  const url = $('#url').value.trim();
+  if (!url) return;
+  const plat = plataforma(url);
+  if (!plat) return showErr('link');
+  $('#home').hidden = true; $('#hist').hidden = true; navOn('baixar');
+  $('#form').classList.add('ok');
+  if (!aba) { INFO = null; ST = { plat, url, aba: 'link' }; }
+  if (ON === false) await ping();
+  if (!ON) { $('#res').innerHTML = ''; return; }
+  ST.aba = aba || 'link';
+  render(true);
+  try {
+    const r = await api('/info', { url, aba: aba && aba !== 'link' ? aba : '', user: INFO && INFO.autor });
+    if (!r.ok) { if (aba) { ST.erroAba = r; render(); return; } return showErr(r.erro, r.detalhe); }
+    ST.erroAba = null;
+    const autorAntes = INFO && INFO.autor, tipoAntes = INFO && INFO.tipo;
+    INFO = r; if (!INFO.autor) INFO.autor = autorAntes; if (aba && tipoAntes) INFO.tipo = tipoAntes;
+    ST.sel = new Set((r.itens || []).filter(x => x.tipo !== 'audio').map(x => x.i));
+    ST.grupo = null; ST.modo = 'video'; ST.altura = r.alturas && r.alturas[0] ? r.alturas[0].h : null; ST.marca = 'sem';
+    if (r.perfil) return puxar('posts');
+    if (r.plataforma === 'instagram' && ST.aba === 'destaques') {
+      const g = grupos(); ST.grupo = g.length ? g[0].nome : null; selGrupo();
+    }
+    render();
+  } catch (e) { ON = false; motorUI(); $('#res').innerHTML = ''; }
+}
+
+/* ---------- desenhar ---------- */
+const abaNome = { link: 'Post', posts: 'Posts / Feed', reels: 'Reels', stories: 'Stories', destaques: 'Destaques', avatar: 'Foto de perfil' };
+function tabsIG() {
+  const ls = [];
+  if (INFO && INFO.tipo && !['perfil'].includes(INFO.tipo)) ls.push(['link', { post:'Post', reel:'Reel', story:'Story', stories:'Stories', destaque:'Destaque' }[INFO.tipo] || 'Link']);
+  ls.push(['posts', 'Posts / Feed'], ['reels', 'Reels'], ['stories', 'Stories'], ['destaques', 'Destaques'], ['avatar', 'Foto de perfil']);
+  return `<div class="tabs">${ls.map(([k, n]) => `<button class="tab ${ST.aba === k ? 'on' : ''}" data-aba="${k}">${n}${ST.aba === k && INFO && INFO.itens && INFO.itens.length && !ST.loading && !ST.erroAba ? `<small>${INFO.itens.length}</small>` : ''}</button>`).join('')}</div>`;
+}
+function grupos() {
+  const m = new Map();
+  (INFO.itens || []).forEach(x => { const k = x.grupo || 'Destaque'; if (!m.has(k)) m.set(k, { nome: k, thumb: x.thumb, itens: [] }); m.get(k).itens.push(x.i); });
+  return [...m.values()];
+}
+function selGrupo() { const g = grupos().find(g => g.nome === ST.grupo); ST.sel = new Set(g ? g.itens : []); }
+function img(u, cls) { return u ? `<img src="${esc(u)}" referrerpolicy="no-referrer" loading="lazy" alt="" onerror="this.remove()">` : ''; }
+const fmtDur = s => { s = Math.round(s || 0); return s ? `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}` : ''; };
+const mb = v => v ? (v >= 1000 ? (v / 1000).toFixed(1).replace('.', ',') + ' GB' : String(v).replace('.', ',') + ' MB') : '';
+
+function render(loading) {
+  ST.loading = !!loading;
+  const plat = INFO ? INFO.plataforma : ST.plat;
+  const ig = plat === 'instagram';
+  let det = `<div class="det"><span class="tag"><i></i>${esc(nomePlat(ST.plat))}</span>`;
+  if (INFO) {
+    if (INFO.autor) det += `@${esc(String(INFO.autor).replace(/^@/, ''))}`;
+    if (!ig && INFO.duracao) det += ` · vídeo de ${fmtDur(INFO.duracao)}`;
+    if (ig && INFO.itens && ST.aba === 'link' && INFO.itens.length > 1) det += ` · carrossel com ${INFO.itens.length} itens`;
+  } else det += 'lendo o link…';
+  det += '</div>';
+  let h = det + '<div class="card">';
+  if (ig) h += tabsIG();
+  if (loading) {
+    h += `<div class="load"><div class="spin"></div><div><b>Lendo ${ig && ST.aba !== 'link' ? abaNome[ST.aba].toLowerCase() : 'o link'}…</b><br><small style="color:#888">${ig ? 'O Instagram às vezes demora uns segundos.' : 'Buscando as qualidades disponíveis.'}</small></div></div>`;
+  } else if (ST.erroAba) {
+    h += `<div style="padding:22px 28px">${errBox(ST.erroAba.erro, ST.erroAba.detalhe, true)}</div>`;
+  } else if (ig) h += corpoIG(); else h += corpoVideo();
+  h += '</div>';
+  $('#res').innerHTML = h;
+  bind();
+}
+
+function corpoIG() {
+  const it = INFO.itens || [];
+  const vids = it.filter(x => x.tipo === 'video').length, fotos = it.filter(x => x.tipo === 'foto').length;
+  let top = '', strip = '';
+  const story = ['stories', 'destaques'].includes(ST.aba) || ['story', 'stories', 'destaque'].includes(INFO.tipo) && ST.aba === 'link';
+  if (ST.aba === 'destaques') {
+    top = `<div class="hl">${grupos().map(g => `<button data-g="${esc(g.nome)}" class="${g.nome === ST.grupo ? 'on' : ''}"><i style="background-image:url('${esc(g.thumb)}')"></i><span>${esc(g.nome)}</span></button>`).join('')}</div>`;
+  }
+  const vis = ST.aba === 'destaques' ? it.filter(x => (x.grupo || 'Destaque') === ST.grupo) : it;
+  const prim = vis.find(x => ST.sel.has(x.i)) || vis[0];
+  const n = [...ST.sel].length;
+  if (vis.length > 1) strip = `<div style="padding:0 28px 10px" class="lab">${vis.length} itens · ${vis.filter(x => ST.sel.has(x.i)).length} marcados · <span class="lnk" data-todos>${vis.every(x => ST.sel.has(x.i)) ? 'desmarcar todos' : 'marcar todos'}</span></div>
+   <div class="strip">${vis.map(x => `<button class="mi ${story ? 'st9' : ''} ${ST.sel.has(x.i) ? '' : 'off'}" data-i="${x.i}">${img(x.thumb)}<span class="ck">✓</span>${x.tipo === 'video' ? '<span class="t">▶ vídeo</span>' : ''}</button>`).join('')}</div>`;
+  const temVideo = vis.some(x => ST.sel.has(x.i) && x.tipo === 'video');
+  const audio = ST.modo !== 'video';
+  const rot = audio ? `↓ Baixar áudio${n > 1 ? ` (${vis.filter(x => ST.sel.has(x.i) && x.tipo === 'video').length})` : ''}` : `↓ Baixar ${n > 1 ? n + ' selecionados' : (prim && prim.tipo === 'video' ? 'vídeo' : 'foto')}`;
+  return `${top}<div class="in"><div class="prev"><div class="ph" ${story ? 'style="aspect-ratio:9/16"' : ''}>${prim ? img(prim.thumb) : ''}${vis.length > 1 ? `<span style="left:10px;top:10px">${vis.length} itens</span>` : ''}${prim && prim.tipo === 'video' ? '<span style="right:10px;bottom:10px">▶ vídeo</span>' : ''}</div>
+   <div class="who"><i></i><div><b>@${esc(INFO.autor || '')}</b><small>${[fotos && fotos + (fotos > 1 ? ' fotos' : ' foto'), vids && vids + (vids > 1 ? ' vídeos' : ' vídeo')].filter(Boolean).join(' · ') || '—'}</small></div></div></div>
+   <div>
+    <div class="sec"><span class="lab">Formato</span><div class="seg"><button data-modo="video" class="${!audio ? 'on' : ''}">Fotos e vídeos</button><button data-modo="mp3" class="${ST.modo === 'mp3' ? 'on' : ''}" ${vids ? '' : 'disabled style="opacity:.4"'}>Só o áudio (MP3)</button></div></div>
+    <div class="sec"><span class="lab">Qualidade</span><div class="ql"><div class="q on"><div class="rd"></div>Original <span class="hd">a maior que o Instagram entrega</span></div></div></div>
+    ${n > 1 ? `<div class="sec"><label style="display:flex;gap:10px;align-items:center;font-size:14.5px;cursor:pointer"><input type="checkbox" id="zip" ${ST.zip ? 'checked' : ''} style="width:18px;height:18px;accent-color:#0a0a0a"> Criar também um .zip</label></div>` : ''}
+    <div class="acts"><button class="pill dk" id="baixar" ${n && (!audio || temVideo) ? '' : 'disabled'}><span>${rot}</span></button>${INFO.legenda ? '<button class="pill" id="leg">Copiar legenda</button>' : ''}</div>
+   </div></div>${strip}`;
+}
+
+function corpoVideo() {
+  const tk = INFO.plataforma && INFO.plataforma.startsWith('tiktok');
+  const alts = INFO.alturas || [];
+  const max = Math.max(1, ...alts.map(a => a.mb || 0));
+  const vert = INFO.altura && INFO.largura && INFO.altura > INFO.largura;
+  const audio = ST.modo === 'mp3' || ST.modo === 'm4a';
+  const qs = alts.slice(0, 6).map((a, k) => `<button class="q ${!audio && ST.altura === a.h ? 'on' : ''}" data-h="${a.h}"><div class="rd"></div>${a.h >= 2160 ? '4K' : a.h + 'p'}${a.h >= 1080 ? ` <span class="hd">${a.h >= 2160 ? '4K' : 'HD'}</span>` : ''}<span class="sz">${mb(a.mb)}</span>${a.mb ? `<div class="bar"><i style="width:${Math.max(6, Math.round(100 * a.mb / max))}%"></i></div>` : ''}</button>`).join('') || `<button class="q ${!audio ? 'on' : ''}" data-h=""><div class="rd"></div>Melhor disponível</button>`;
+  const rot = audio ? `↓ Baixar áudio · ${ST.modo.toUpperCase()}` : ST.altura ? `↓ Baixar vídeo · ${ST.altura}p` : '↓ Baixar vídeo';
+  const it = INFO.itens || [];
+  return `<div class="in"><div class="prev"><div class="ph" ${vert ? 'style="aspect-ratio:9/16"' : 'style="aspect-ratio:16/10"'}>${img(INFO.thumb)}${INFO.duracao ? `<span style="right:10px;bottom:10px">▶ ${fmtDur(INFO.duracao)}</span>` : ''}</div>
+   <div class="who"><i></i><div><b>${esc(INFO.autor || '')}</b><small>${esc(INFO.titulo || '')}</small></div></div></div>
+   <div>
+    ${tk ? `<div class="sec"><span class="lab">Marca d'água</span><div class="seg"><button data-marca="sem" class="${ST.marca === 'sem' ? 'on' : ''}">Sem marca d'água</button><button data-marca="com" class="${ST.marca === 'com' ? 'on' : ''}">Com marca d'água</button></div></div>` : ''}
+    <div class="sec"><span class="lab">Qualidade do vídeo · MP4</span><div class="ql">${qs}</div></div>
+    <div class="sec"><span class="lab">Só o áudio</span><div class="ql">
+     <button class="q ${ST.modo === 'mp3' ? 'on' : ''}" data-modo="mp3"><div class="rd"></div>MP3 · alta qualidade<span class="sz">${mb(INFO.audio && INFO.audio.mp3)}</span></button>
+     <button class="q ${ST.modo === 'm4a' ? 'on' : ''}" data-modo="m4a"><div class="rd"></div>M4A · original<span class="sz">${mb(INFO.audio && INFO.audio.m4a)}</span></button></div></div>
+    <div class="acts"><button class="pill dk" id="baixar"><span>${rot}</span></button>${INFO.thumb ? '<button class="pill" id="capa">Baixar capa</button>' : ''}${INFO.legenda ? '<button class="pill" id="leg">Copiar legenda</button>' : ''}</div>
+   </div></div>${it.length > 1 ? `<div style="padding:0 28px 10px" class="lab">${it.length} vídeos neste link · ${it.filter(x => ST.sel.has(x.i)).length} marcados</div><div class="strip">${it.map(x => `<button class="mi ${ST.sel.has(x.i) ? '' : 'off'}" data-i="${x.i}">${img(x.thumb)}<span class="ck">✓</span></button>`).join('')}</div>` : ''}`;
+}
+
+function bind() {
+  root.querySelectorAll('[data-aba]').forEach(b => b.onclick = () => { if (b.dataset.aba === 'link') { INFO = null; puxar(); } else puxar(b.dataset.aba); });
+  root.querySelectorAll('[data-g]').forEach(b => b.onclick = () => { ST.grupo = b.dataset.g; selGrupo(); render(); });
+  root.querySelectorAll('[data-i]').forEach(b => b.onclick = () => { const i = +b.dataset.i; ST.sel.has(i) ? ST.sel.delete(i) : ST.sel.add(i); render(); });
+  root.querySelectorAll('[data-modo]').forEach(b => b.onclick = () => { if (b.disabled) return; ST.modo = (ST.modo === b.dataset.modo && b.dataset.modo !== 'video') ? 'video' : b.dataset.modo; render(); });
+  root.querySelectorAll('[data-h]').forEach(b => b.onclick = () => { ST.modo = 'video'; ST.altura = b.dataset.h ? +b.dataset.h : null; render(); });
+  root.querySelectorAll('[data-marca]').forEach(b => b.onclick = () => { ST.marca = b.dataset.marca; render(); });
+  const t = root.querySelector('[data-todos]');
+  if (t) t.onclick = () => { const vis = ST.aba === 'destaques' ? INFO.itens.filter(x => (x.grupo || 'Destaque') === ST.grupo) : INFO.itens; const all = vis.every(x => ST.sel.has(x.i)); vis.forEach(x => all ? ST.sel.delete(x.i) : ST.sel.add(x.i)); render(); };
+  const z = $('#zip'); if (z) z.onchange = () => ST.zip = z.checked;
+  const l = $('#leg'); if (l) l.onclick = () => navigator.clipboard.writeText(INFO.legenda).then(() => toast('Legenda copiada'));
+  const b = $('#baixar'); if (b) b.onclick = () => baixar(ST.modo === 'video' ? 'video' : ST.modo, b);
+  const c = $('#capa'); if (c) c.onclick = () => baixar('capa', c);
+  root.querySelectorAll('[data-login]').forEach(b => b.onclick = loginSheet);
+}
+
+/* ---------- baixar ---------- */
+async function baixar(modo, btn) {
+  if (BUSY) return;
+  const ig = INFO.motor === 'gdl';
+  let itens = [...ST.sel].sort((a, b) => a - b);
+  if (ig && modo !== 'video') itens = itens.filter(i => (INFO.itens.find(x => x.i === i) || {}).tipo === 'video');
+  const todos = !ig && (INFO.itens || []).length <= 1;
+  const corpo = {
+    motor: INFO.motor, fonte: INFO.fonte, modo, altura: ST.altura, marca: ST.marca, zip: !!ST.zip,
+    plataforma: nomePlat(INFO.plataforma), autor: INFO.autor || '', rotulo: ig ? abaNome[ST.aba] === 'Post' ? 'post' : (ST.aba === 'destaques' ? 'destaque ' + (ST.grupo || '') : abaNome[ST.aba]) : (INFO.titulo || ''),
+    itens: todos ? [] : itens, total: Math.max(1, itens.length)
+  };
+  BUSY = true;
+  const span = btn.querySelector('span') || btn, txt = span.textContent;
+  btn.disabled = true;
+  let pg = null;
+  if (btn.classList.contains('dk')) { pg = document.createElement('i'); pg.className = 'pg'; pg.style.width = '0'; btn.prepend(pg); }
+  span.textContent = 'Começando…';
+  try {
+    const r = await api('/baixar', corpo);
+    if (!r.ok) throw r;
+    let s;
+    while (true) {
+      await new Promise(ok => setTimeout(ok, 700));
+      s = await api('/status?id=' + r.id);
+      if (!s.ok) throw s;
+      if (pg) pg.style.width = s.pct + '%';
+      span.textContent = s.pronto ? 'Pronto!' : s.etapa === 'finalizando' ? 'Finalizando…' : `Baixando… ${s.pct}%`;
+      if (s.pronto) break;
+    }
+    salvarHist({ t: Date.now(), plat: nomePlat(INFO.plataforma), autor: INFO.autor, rot: corpo.rotulo, thumb: (INFO.itens && INFO.itens[0] && INFO.itens[0].thumb) || INFO.thumb, n: s.arquivos, mb: s.mb, id: r.id });
+    pronto(s, r.id);
+  } catch (e) {
+    errToast(e && e.erro, e && e.detalhe);
+  }
+  BUSY = false;
+  btn.disabled = false; if (pg) pg.remove(); span.textContent = txt;
+}
+function pronto(s, id) {
+  const d = document.createElement('div');
+  d.className = 'sheet';
+  d.innerHTML = `<div class="bx"><h3>Pronto ✓</h3><p>${s.arquivos} ${s.arquivos > 1 ? 'arquivos' : 'arquivo'}${s.mb ? ' · ' + mb(s.mb) : ''} na pasta <b>Downloads\\Fig.Feed</b>${s.zip ? ', com .zip ao lado' : ''}.</p>
+   <div class="acts" style="margin-top:20px"><button class="pill" data-x>Fechar</button><button class="pill dk" data-ab>Abrir a pasta</button></div></div>`;
+  root.append(d);
+  d.querySelector('[data-x]').onclick = () => d.remove();
+  d.onclick = e => { if (e.target === d) d.remove(); };
+  d.querySelector('[data-ab]').onclick = () => { api('/abrir', { id }); d.remove(); };
+}
+
+/* ---------- erros ---------- */
+const ERROS = {
+  login: ['Esse conteúdo precisa de login', 'O Instagram só mostra isso para quem está logado (stories, destaques, perfis e muitas vezes posts). Conecte uma conta secundária e tente de novo.'],
+  nao_achou: ['Não encontramos esse conteúdo', 'O link pode ter expirado (stories somem em 24 h), o post foi apagado ou o perfil é privado.'],
+  nao_suportado: ['Esse site ainda não é suportado', 'Tente o link direto do post ou do vídeo.'],
+  link: ['Esse link não parece certo', 'Copie o link pelo botão Compartilhar → Copiar link da rede e cole de novo.'],
+  tempo: ['A rede demorou demais', 'Tente de novo em alguns segundos.'],
+  vazio: ['Não veio nada desse link', 'Se for Stories, a pessoa pode não ter stories ativos agora. Se for Instagram, talvez precise de login.'],
+  falhou: ['Não deu certo dessa vez', 'Tente de novo. Se continuar, feche e abra o motor (ele se atualiza ao abrir).'],
+  origem: ['O motor recusou o pedido', 'Abra a página pelo endereço jvpereira.cc/download.'],
+  sem_gdl: ['Falta uma peça para as fotos do Instagram', 'O programa não conseguiu preparar o gallery-dl, que baixa fotos, carrosséis, stories e destaques. Feche e abra o Fig.Feed Download (ele tenta de novo) ou instale a versão mais nova.'],
+  ocupado: ['Já tem 3 downloads rodando', 'Espere um terminar e tente de novo.']
+};
+function errBox(cod, det, inline) {
+  const [t, p] = ERROS[cod] || ERROS.falhou;
+  const login = cod === 'login' || (cod === 'vazio' && INFO && INFO.plataforma === 'instagram') || (cod === 'nao_achou' && ST.plat === 'instagram' && !PING.cookies);
+  return `<div class="msg ${login ? 'wa' : 'err'}" style="${inline ? 'margin:0;max-width:none' : ''}"><b>${t}</b>${p}${det ? `<br><small style="opacity:.7;font-family:var(--mono);font-size:11.5px">${esc(det).slice(0, 220)}</small>` : ''}
+   ${login ? `<div class="acts"><button class="pill dk" data-login>${PING.cookies ? 'Trocar o login do Instagram' : 'Conectar login do Instagram'}</button></div>` : ''}</div>`;
+}
+function showErr(cod, det) {
+  const ig = ST.plat === 'instagram';
+  $('#res').innerHTML = `<div class="det"><span class="tag" style="background:var(--soft);color:#555"><i style="background:#bbb"></i>${esc(nomePlat(ST.plat || ''))}</span></div>${errBox(cod, det)}`;
+  bind();
+}
+function errToast(cod, det) {
+  const d = document.createElement('div'); d.className = 'sheet';
+  d.innerHTML = `<div class="bx">${errBox(cod, det, true)}<div class="acts" style="margin-top:16px"><button class="pill" data-x>Fechar</button></div></div>`;
+  root.append(d);
+  d.querySelector('[data-x]').onclick = () => d.remove();
+  d.querySelectorAll('[data-login]').forEach(b => b.onclick = () => { d.remove(); loginSheet(); });
+}
+function toast(t) { const d = document.createElement('div'); d.className = 'toast'; d.textContent = t; root.append(d); setTimeout(() => d.remove(), 2200); }
+
+/* ---------- login do Instagram ---------- */
+function loginSheet() {
+  const d = document.createElement('div'); d.className = 'sheet';
+  d.innerHTML = `<div class="bx"><h3>Login do Instagram</h3>
+   <p>Stories, destaques e perfis só aparecem para quem está logado. O Download usa o login de uma conta sua, guardado <b>só no seu computador</b>.</p>
+   <div class="msg wa" style="margin:14px 0 0;max-width:none;font-size:13.5px"><b style="font-size:14px">Use uma conta secundária</b>O Instagram pode bloquear contas que baixam muito. Não use a conta principal nem a de clientes.</div>
+   <ol>
+    <li>No Chrome, instale a extensão <a href="https://chromewebstore.google.com/search/Get%20cookies.txt%20LOCALLY" target="_blank" rel="noopener"><b>Get cookies.txt LOCALLY</b></a>.</li>
+    <li>Abra <a href="https://www.instagram.com" target="_blank" rel="noopener">instagram.com</a> e entre com a conta secundária.</li>
+    <li>Clique no ícone da extensão (quebra-cabeça → Get cookies.txt LOCALLY) e depois em <b>Export</b>. Um arquivo .txt vai para Downloads.</li>
+    <li>Escolha esse arquivo aqui embaixo.</li>
+   </ol>
+   <p id="ck-st" style="font-size:13.5px">${PING.cookies ? '✓ Já tem um login salvo. Escolher outro arquivo troca o login.' : 'Nenhum login salvo ainda.'}</p>
+   <input type="file" id="ck" accept=".txt,text/plain" hidden>
+   <div class="acts" style="margin-top:18px">${PING.cookies ? '<button class="pill" data-del style="margin-right:auto">Apagar o login</button>' : ''}<button class="pill" data-x>Fechar</button><button class="pill dk" data-pick>Escolher o arquivo .txt</button></div></div>`;
+  root.append(d);
+  const fechar = () => d.remove();
+  d.querySelector('[data-x]').onclick = fechar;
+  d.onclick = e => { if (e.target === d) fechar(); };
+  const inp = d.querySelector('#ck');
+  d.querySelector('[data-pick]').onclick = () => { if (!ON) return toast('Ligue o motor primeiro'); inp.click(); };
+  inp.onchange = async () => {
+    const f = inp.files[0]; if (!f) return;
+    const texto = await f.text();
+    const r = await api('/cookies', { texto });
+    if (r.ok) { PING.cookies = true; fechar(); toast('Login do Instagram salvo'); if (INFO || ST.url) puxar(ST.aba && ST.aba !== 'link' ? ST.aba : undefined); }
+    else d.querySelector('#ck-st').innerHTML = '<span style="color:var(--err)">Esse arquivo não tem o login do Instagram. Exporte de novo com a página do instagram.com aberta e logada.</span>';
+  };
+  const del = d.querySelector('[data-del]');
+  if (del) del.onclick = async () => { await api('/cookies', { apagar: true }); PING.cookies = false; fechar(); toast('Login apagado'); };
+}
+
+/* ---------- histórico (só neste navegador) ---------- */
+function lerHist() { try { return JSON.parse(localStorage.getItem('puxa-hist') || '[]'); } catch (e) { return []; } }
+function salvarHist(x) { try { const h = lerHist(); h.unshift(x); localStorage.setItem('puxa-hist', JSON.stringify(h.slice(0, 30))); } catch (e) {} }
+function verHist() {
+  const h = lerHist();
+  $('#home').hidden = true; $('#res').innerHTML = '';
+  const s = $('#hist'); s.hidden = false;
+  s.innerHTML = `<h2>Histórico</h2>${h.length ? h.map(x => `<div class="hrow"><i style="background-image:url('${esc(x.thumb || '/img/tutorial/bolinhas-2.jpg')}')"></i><div><b>${esc(x.plat)} · ${esc(x.autor ? '@' + String(x.autor).replace(/^@/, '') : '')} ${esc(x.rot || '')}</b><small>${new Date(x.t).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' })} · ${x.n || 1} ${x.n > 1 ? 'arquivos' : 'arquivo'}${x.mb ? ' · ' + mb(x.mb) : ''}</small></div></div>`).join('') : '<p style="color:#888">Nada baixado ainda neste navegador.</p>'}
+   <div class="acts" style="margin-top:18px"><button class="pill" id="pasta">Abrir a pasta Downloads\\Fig.Feed</button></div>`;
+  $('#pasta').onclick = () => ON ? api('/abrir', {}) : toast('Ligue o motor primeiro');
+}
+function navOn(k) { root.querySelectorAll('.hp').forEach(b => b.classList.toggle('on', b.dataset.go === k && k !== 'baixar')); }
+root.querySelectorAll('.hp').forEach(b => b.onclick = () => {
+  if (b.dataset.go === 'hist' && b.classList.contains('on')) { navOn('baixar'); $('#hist').hidden = true; if (!INFO) $('#home').hidden = false; else render(); return; }
+  const k = b.dataset.go;
+  if (k === 'login') return loginSheet();
+  navOn(k);
+  if (k === 'hist') verHist();
+  else { $('#hist').hidden = true; if (!INFO) $('#home').hidden = false; else render(); }
+});
+
+
+// link vindo do programa: #u=<link>
+async function doHash(){ const m=location.hash.match(/[#&]u=([^&]+)/); if(m){ $('#url').value=decodeURIComponent(m[1]); if(!ON) await ping(); puxar(); } }
+window.addEventListener('hashchange',doHash); doHash();
+})();
+</script></body></html>

@@ -29,6 +29,21 @@ jobs:
               with:
                   node-version: 22
 
+            - uses: actions/setup-python@v5
+              if: startsWith(matrix.target, 'macos')
+              with:
+                  python-version: "3.12"
+
+            - name: gallery-dl para Mac (fotos do Instagram)
+              if: startsWith(matrix.target, 'macos')
+              run: |
+                  python -m pip install --upgrade gallery-dl pyinstaller
+                  printf 'import sys\nimport gallery_dl\nsys.exit(gallery_dl.main())\n' > gdl_entry.py
+                  pyinstaller --onefile --name gallery-dl --collect-submodules gallery_dl gdl_entry.py
+                  mkdir -p gdl && cp dist/gallery-dl gdl/gallery-dl && chmod +x gdl/gallery-dl
+                  ./gdl/gallery-dl --version
+                  rm -rf build dist gdl_entry.py gallery-dl.spec
+
             - name: Windows
               if: matrix.target == 'windows-x64'
               shell: powershell
@@ -38,6 +53,8 @@ jobs:
                   Expand-Archive -Path ffmpeg_win64.zip -DestinationPath .
                   Move-Item -Path .\ffmpeg_win64 -Destination .\ffmpeg
                   Remove-Item -Path ffmpeg_win64.zip
+                  New-Item -ItemType Directory -Force -Path gdl | Out-Null
+                  curl.exe -fsSL "https://github.com/mikf/gallery-dl/releases/latest/download/gallery-dl.exe" -o gdl\gallery-dl.exe
                   npm i
                   npx electron-builder -w --publish=never
 

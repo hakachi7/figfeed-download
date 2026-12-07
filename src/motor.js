@@ -18,8 +18,8 @@ const os = require("os");
 const crypto = require("crypto");
 
 const PORTA = 47777;
-const ORIGENS = ["https://jvpereira.cc", "https://www.jvpereira.cc"];
-const VERSAO = "2.0";
+const ORIGENS = ["https://jvpereira.cc", "https://www.jvpereira.cc", "http://localhost:47777", "http://127.0.0.1:47777"];
+const VERSAO = "2.1";
 
 let BIN = { ytDlpPath: "", ffmpegPath: "", jsRuntimePath: "" };
 let PASTAS = { base: "", saida: "", cookies: "", gdl: "" };
@@ -91,26 +91,46 @@ const jsArgs = () => (BIN.jsRuntimePath ? ["--no-js-runtimes", "--js-runtime", B
 const ffArgs = () => (BIN.ffmpegPath && BIN.ffmpegPath !== "ffmpeg" ? ["--ffmpeg-location", BIN.ffmpegPath] : []);
 
 /* ---------------- gallery-dl (Instagram) ---------------- */
-function baixarArquivo(url, destino, voltas = 0) {
+async function baixarArquivo(url, destino) {
+	let net = null;
+	try { net = require("electron").net; } catch {}
+	if (net && net.fetch) {
+		const r = await net.fetch(url, { redirect: "follow" });
+		if (!r.ok) throw new Error("HTTP " + r.status);
+		const buf = Buffer.from(await r.arrayBuffer());
+		if (buf.length < 100000) throw new Error("arquivo pequeno demais (" + buf.length + " bytes)");
+		const tmp = destino + ".baixando";
+		fs.writeFileSync(tmp, buf);
+		for (let i = 0; i < 10; i++) {
+			try { fs.renameSync(tmp, destino); return destino; } catch (e) { if (i === 9) throw e; await new Promise((ok) => setTimeout(ok, 500)); }
+		}
+	}
+	return baixarArquivoNode(url, destino);
+}
+
+function baixarArquivoNode(url, destino, voltas = 0) {
 	return new Promise((ok, falha) => {
 		if (voltas > 6) return falha(new Error("redirecionamentos demais"));
 		https.get(url, { headers: { "User-Agent": "FigFeed-Download" } }, (r) => {
 			if (r.statusCode >= 300 && r.statusCode < 400 && r.headers.location) {
 				r.resume();
-				return baixarArquivo(new URL(r.headers.location, url).toString(), destino, voltas + 1).then(ok, falha);
+				return baixarArquivoNode(new URL(r.headers.location, url).toString(), destino, voltas + 1).then(ok, falha);
 			}
 			if (r.statusCode !== 200) { r.resume(); return falha(new Error("HTTP " + r.statusCode)); }
 			const tmp = destino + ".baixando";
 			const f = fs.createWriteStream(tmp);
 			r.pipe(f);
-			f.on("finish", () => f.close(() => { fs.renameSync(tmp, destino); ok(destino); }));
+			f.on("finish", () => f.close(() => { try { fs.renameSync(tmp, destino); ok(destino); } catch (e) { falha(e); } }));
 			f.on("error", falha);
 		}).on("error", falha);
 	});
 }
 
 let gdlPromessa = null;
+let gdlErro = "";
 async function garantirGdl() {
+	// 1º: o gallery-dl que vem junto no instalador
+	if (PASTAS.gdlEmbutido && fs.existsSync(PASTAS.gdlEmbutido)) return PASTAS.gdlEmbutido;
 	const p = PASTAS.gdl;
 	if (!p) return "";
 	const velho = fs.existsSync(p) && Date.now() - fs.statSync(p).mtimeMs > 10 * 864e5;
@@ -121,7 +141,7 @@ async function garantirGdl() {
 		log("baixando o gallery-dl…");
 		gdlPromessa = baixarArquivo("https://github.com/mikf/gallery-dl/releases/latest/download/" + nome, p)
 			.then(() => { try { fs.chmodSync(p, 0o755); } catch {} return p; })
-			.catch((e) => { log("gallery-dl falhou:", e.message); return fs.existsSync(p) ? p : ""; })
+			.catch((e) => { gdlErro = String(e.message || e); log("gallery-dl falhou:", gdlErro); return fs.existsSync(p) ? p : ""; })
 			.finally(() => { gdlPromessa = null; });
 	}
 	return gdlPromessa;
@@ -157,7 +177,7 @@ function fonteAba(user, aba) {
 
 async function infoInstagram(url, pr) {
 	const gdl = await garantirGdl();
-	if (!gdl) return { erro: "nao_suportado", detalhe: "Fotos, stories e destaques do Instagram ainda não funcionam neste sistema. Vídeos (reels) funcionam pelo programa." };
+	if (!gdl) return { erro: "sem_gdl", detalhe: process.platform === "win32" || process.platform === "linux" ? "Não consegui baixar o gallery-dl (o programa que baixa fotos do Instagram). " + gdlErro : "Fotos, stories e destaques do Instagram ainda não funcionam neste sistema." };
 	const a = ["-j", ...cookiesArgs("gdl"), ...(pr ? ["--post-range", pr] : []), url];
 	const r = await rodar(gdl, a, 150);
 	let dados = null;
@@ -432,12 +452,29 @@ function corpo(req) {
 
 async function tratar(req, res, abrirPasta) {
 	if (req.method === "OPTIONS") return responder(req, res, 204, null);
-	const orig = req.headers.origin;
+	const u0 = new URL(req.url, "http://localhost");
+	// página "Fotos e Instagram" que o próprio programa abre
+	if (req.method === "GET" && /^\/app\/?$/.test(u0.pathname)) {
+		const host = String(req.headers.host || "");
+		if (!/^(localhost|127\.0\.0\.1):47777$/.test(host)) return responder(req, res, 403, { erro: "origem" });
+		try {
+			const html = fs.readFileSync(path.join(__dirname, "..", "html", "fotos.html"));
+			res.writeHead(200, { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store", "Content-Security-Policy": "frame-ancestors 'self' file:" });
+			return res.end(html);
+		} catch (e) { return responder(req, res, 404, { erro: "rota" }); }
+	}
+	if (req.method === "GET" && /^\/app\/img\/bolinhas\.jpg$/.test(u0.pathname)) {
+		res.writeHead(200, { "Content-Type": "image/jpeg" });
+		return res.end(fs.readFileSync(path.join(__dirname, "..", "assets", "images", "bolinhas.jpg")));
+	}
+	let orig = req.headers.origin;
+	// o navegador não manda Origin num GET da mesma origem
+	if (!orig && req.headers["sec-fetch-site"] === "same-origin" && /^(localhost|127\.0\.0\.1):47777$/.test(String(req.headers.host || ""))) orig = "http://" + req.headers.host;
 	if (!orig || !ORIGENS.includes(orig) || req.headers["x-puxa"] !== "1") return responder(req, res, 403, { erro: "origem" });
 	const u = new URL(req.url, "http://localhost");
 	const rota = u.pathname.replace(/\/+$/, "");
 	try {
-		if (rota === "/ping") return responder(req, res, 200, { ok: true, versao: VERSAO, app: true, cookies: temCookies(), pasta: PASTAS.saida, ferramentas: !!BIN.ytDlpPath });
+		if (rota === "/ping") return responder(req, res, 200, { ok: true, versao: VERSAO, app: true, cookies: temCookies(), pasta: PASTAS.saida, ferramentas: !!BIN.ytDlpPath, gdl: !!(PASTAS.gdlEmbutido && fs.existsSync(PASTAS.gdlEmbutido)) || fs.existsSync(PASTAS.gdl) });
 		if (rota === "/info") { const c = await corpo(req); log("lendo:", c.url, c.aba || ""); return responder(req, res, 200, await pegaInfo(c)); }
 		if (rota === "/baixar") return responder(req, res, 200, await iniciarDownload(await corpo(req)));
 		if (rota === "/status") return responder(req, res, 200, await status(u.searchParams.get("id")));
@@ -472,6 +509,7 @@ function iniciar(op) {
 	PASTAS.saida = path.join(op.downloadsDir || path.join(os.homedir(), "Downloads"), "Fig.Feed");
 	PASTAS.cookies = path.join(op.userDataPath, "instagram-cookies.txt");
 	PASTAS.gdl = path.join(op.userDataPath, process.platform === "win32" ? "gallery-dl.exe" : "gallery-dl");
+	PASTAS.gdlEmbutido = path.join(__dirname, "..", "gdl", process.platform === "win32" ? "gallery-dl.exe" : "gallery-dl");
 	if (op.aoMudar) aoMudar = op.aoMudar;
 	try { fs.mkdirSync(PASTAS.saida, { recursive: true }); } catch {}
 	for (const host of ["127.0.0.1", "::1"]) {

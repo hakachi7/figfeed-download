@@ -93,6 +93,11 @@
                     <span data-translate="homepage">Homepage</span>
                 </button>
 
+                <button class="nav-item" id="fotosWin" data-target="view-fotos" title="Fotos e Instagram">
+                    <svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="9" cy="9" r="2"/><path d="m21 15-5-5L5 21"/></svg>
+                    <span>Fotos e Instagram</span>
+                </button>
+
                 <button class="nav-item" id="searchWin" data-target="view-search" title="YouTube Search" data-translate-title="youtubeSearch">
                     <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
                     <span data-translate="youtubeSearch">YouTube Search</span>
@@ -586,6 +591,11 @@
             </section>
 
             <!-- View 2: YouTube Search -->
+            <!-- Fig.Feed: fotos, carrosséis, stories e destaques (página servida pelo motor) -->
+            <section id="view-fotos" class="page-view hidden" style="padding:0;height:100%">
+                <iframe id="fotosFrame" title="Fotos e Instagram" style="width:100%;height:100%;min-height:calc(100vh - 10px);border:0;display:block;background:#fff"></iframe>
+            </section>
+
             <section id="view-search" class="page-view hidden">
                 <div class="modernSearchWrapper">
                     <button id="searchBtn" class="modernSearchButton">

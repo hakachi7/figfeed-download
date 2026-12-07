@@ -1935,6 +1935,15 @@ class YtDownloaderApp {
 			return;
 		}
 
+		// Fig.Feed: Instagram (menos reels) e posts de fotos do TikTok vão para "Fotos e Instagram"
+		if (this.isFotosUrl(safeUrl) && window.abrirFotos) {
+			this.state.isFetchingInfo = false;
+			if (pasteBtn) pasteBtn.disabled = false;
+			this._clearError();
+			window.abrirFotos(safeUrl);
+			return;
+		}
+
 		if (this.isPlaylistUrl(safeUrl)) {
 			this.state.isFetchingInfo = false;
 			if (pasteBtn) pasteBtn.disabled = false;
@@ -5531,6 +5540,19 @@ class YtDownloaderApp {
 		}
 
 		return parsed.toString();
+	}
+
+	/** Fig.Feed: links que o gallery-dl baixa melhor que o yt-dlp */
+	isFotosUrl(rawUrl) {
+		try {
+			const u = new URL(rawUrl);
+			const h = u.hostname.toLowerCase();
+			if (/(^|\.)instagram\.com$/.test(h)) return !/^\/(reel|reels)\/[^/]+/i.test(u.pathname);
+			if (/(^|\.)tiktok\.com$/.test(h)) return /\/photo\//i.test(u.pathname);
+		} catch {
+			return false;
+		}
+		return false;
 	}
 
 	isPlaylistUrl(rawUrl) {

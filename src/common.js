@@ -22,6 +22,12 @@ export function switchView(targetViewId) {
 		}
 	});
 
+	// Fig.Feed: abre a página de fotos (servida pelo motor em localhost:47777)
+	if (targetViewId === "view-fotos") {
+		const fr = document.getElementById("fotosFrame");
+		if (fr && !fr.getAttribute("src")) fr.setAttribute("src", "http://localhost:47777/app/");
+	}
+
 	if (targetViewId === "view-history" && typeof window.loadHistory === "function") {
 		window.loadHistory();
 	}
@@ -43,6 +49,14 @@ export function switchView(targetViewId) {
 	}
 }
 window.switchView = switchView;
+
+/** Fig.Feed: abre "Fotos e Instagram" já com um link */
+export function abrirFotos(url) {
+	const fr = document.getElementById("fotosFrame");
+	switchView("view-fotos");
+	if (fr) fr.setAttribute("src", "http://localhost:47777/app/#u=" + encodeURIComponent(url) + "&t=" + Date.now());
+}
+window.abrirFotos = abrirFotos;
 
 if (window.electronAPI?.ipcRenderer) {
 	window.electronAPI.ipcRenderer.on("navigate-view", (_event, targetViewId) => {
