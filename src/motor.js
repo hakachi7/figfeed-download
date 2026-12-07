@@ -139,7 +139,7 @@ async function garantirGdl() {
 	if (!nome) return fs.existsSync(p) ? p : "";
 	if (!gdlPromessa) {
 		log("baixando o gallery-dl…");
-		gdlPromessa = baixarArquivo("https://github.com/mikf/gallery-dl/releases/latest/download/" + nome, p)
+		gdlPromessa = baixarArquivo("https://github.com/mikf/gallery-dl/releases/download/v1.30.10/" + nome, p)
 			.then(() => { try { fs.chmodSync(p, 0o755); } catch {} return p; })
 			.catch((e) => { gdlErro = String(e.message || e); log("gallery-dl falhou:", gdlErro); return fs.existsSync(p) ? p : ""; })
 			.finally(() => { gdlPromessa = null; });
