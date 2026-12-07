@@ -29,4 +29,4 @@ npm install
 npm start
 ```
 
-Para gerar uma versão nova: suba o número em `package.json` e crie uma tag `vX.Y.Z`. O GitHub monta os instaladores sozinho (`.github/workflows/main.yml`).
+Para gerar uma versão nova: suba o número em `package.json` e envie para o ramo `release` (ou crie uma tag `vX.Y.Z`). O GitHub monta os instaladores sozinho (`.github/workflows/main.yml`).
