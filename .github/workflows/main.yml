@@ -1,0 +1,65 @@
+name: Gerar instaladores (Fig.Feed Download)
+on:
+    push:
+        branches: ["release"]
+        tags: ["v*"]
+    workflow_dispatch:
+
+permissions:
+    contents: write
+
+jobs:
+    build:
+        runs-on: ${{ matrix.os }}
+        env:
+            GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+            GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        strategy:
+            fail-fast: false
+            matrix:
+                include:
+                    - target: windows-x64
+                      os: windows-latest
+                    - target: macos-arm64
+                      os: macos-latest
+                    - target: macos-intel
+                      os: macos-15-intel
+
+        steps:
+            - uses: actions/checkout@v4
+
+            - uses: actions/setup-node@v4
+              with:
+                  node-version: 22
+
+            - name: Windows
+              if: matrix.target == 'windows-x64'
+              shell: powershell
+              run: |
+                  curl.exe -fsSL "https://nodejs.org/dist/latest-v22.x/win-x64/node.exe" -o node.exe
+                  curl.exe -fsSL "https://github.com/aandrew-me/ffmpeg-builds/releases/download/v8/ffmpeg_win64.zip" -o ffmpeg_win64.zip
+                  Expand-Archive -Path ffmpeg_win64.zip -DestinationPath .
+                  Move-Item -Path .\ffmpeg_win64 -Destination .\ffmpeg
+                  Remove-Item -Path ffmpeg_win64.zip
+                  npm i
+                  npm run gh-windows
+
+            - name: Mac (Intel)
+              if: matrix.target == 'macos-intel'
+              run: |
+                  mkdir -p ffmpeg/bin
+                  curl -fL https://github.com/aandrew-me/ffmpeg-builds/releases/download/v8/ffmpeg_macos_amd64 -o ffmpeg/bin/ffmpeg
+                  curl -fL https://github.com/aandrew-me/ffmpeg-builds/releases/download/v8/ffprobe_macos_amd64 -o ffmpeg/bin/ffprobe
+                  chmod +x ffmpeg/bin/ffmpeg ffmpeg/bin/ffprobe
+                  npm i
+                  npm run gh-mac
+
+            - name: Mac (Apple Silicon)
+              if: matrix.target == 'macos-arm64'
+              run: |
+                  mkdir -p ffmpeg/bin
+                  curl -fL https://github.com/aandrew-me/ffmpeg-builds/releases/download/v8/ffmpeg_macos_amd64 -o ffmpeg/bin/ffmpeg
+                  curl -fL https://github.com/aandrew-me/ffmpeg-builds/releases/download/v8/ffprobe_macos_arm64 -o ffmpeg/bin/ffprobe
+                  chmod +x ffmpeg/bin/ffmpeg ffmpeg/bin/ffprobe
+                  npm i
+                  npm run gh-mac
