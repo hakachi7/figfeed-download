@@ -11,9 +11,6 @@ permissions:
 jobs:
     build:
         runs-on: ${{ matrix.os }}
-        env:
-            GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-            GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         strategy:
             fail-fast: false
             matrix:
@@ -42,7 +39,7 @@ jobs:
                   Move-Item -Path .\ffmpeg_win64 -Destination .\ffmpeg
                   Remove-Item -Path ffmpeg_win64.zip
                   npm i
-                  npm run gh-windows
+                  npx electron-builder -w --publish=never
 
             - name: Mac (Intel)
               if: matrix.target == 'macos-intel'
@@ -52,7 +49,9 @@ jobs:
                   curl -fL https://github.com/aandrew-me/ffmpeg-builds/releases/download/v8/ffprobe_macos_amd64 -o ffmpeg/bin/ffprobe
                   chmod +x ffmpeg/bin/ffmpeg ffmpeg/bin/ffprobe
                   npm i
-                  npm run gh-mac
+                  npx electron-builder -m --publish=never
+                  # o latest-mac.yml que vale para as atualizações é o do Apple Silicon
+                  mv release/latest-mac.yml release/latest-mac-x64.yml || true
 
             - name: Mac (Apple Silicon)
               if: matrix.target == 'macos-arm64'
@@ -62,4 +61,50 @@ jobs:
                   curl -fL https://github.com/aandrew-me/ffmpeg-builds/releases/download/v8/ffprobe_macos_arm64 -o ffmpeg/bin/ffprobe
                   chmod +x ffmpeg/bin/ffmpeg ffmpeg/bin/ffprobe
                   npm i
-                  npm run gh-mac
+                  npx electron-builder -m --publish=never
+
+            - uses: actions/upload-artifact@v4
+              with:
+                  name: ${{ matrix.target }}
+                  if-no-files-found: error
+                  path: |
+                      release/*.exe
+                      release/*.dmg
+                      release/*.zip
+                      release/*.blockmap
+                      release/latest*.yml
+
+    # Uma única versão pública com todos os instaladores
+    publicar:
+        needs: build
+        runs-on: ubuntu-latest
+        env:
+            GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        steps:
+            - uses: actions/checkout@v4
+
+            - uses: actions/download-artifact@v4
+              with:
+                  path: arquivos
+                  merge-multiple: true
+
+            - name: Publicar a versão
+              run: |
+                  VERSAO=$(node -p "require('./package.json').version")
+                  TAG="v$VERSAO"
+                  ls -la arquivos
+                  # apaga rascunhos antigos que tenham sobrado
+                  gh api "repos/${GITHUB_REPOSITORY}/releases" --paginate -q '.[] | select(.draft) | .id' | while read id; do
+                      gh api -X DELETE "repos/${GITHUB_REPOSITORY}/releases/$id" || true
+                  done
+                  printf '%s\n' \
+                    "Instaladores do Fig.Feed Download $VERSAO." "" \
+                    "- **Windows:** FigFeed-Download-Windows-Setup.exe" \
+                    "- **Mac com chip Apple (M1 ou mais novo):** FigFeed-Download-Mac-arm64.dmg" \
+                    "- **Mac com Intel:** FigFeed-Download-Mac-x64.dmg" "" \
+                    "Baseado no ytDownloader (https://github.com/aandrew-me/ytDownloader), de Andrew, sob a licenca GPL-3.0." > notas.md
+                  if gh release view "$TAG" >/dev/null 2>&1; then
+                      gh release upload "$TAG" arquivos/* --clobber
+                  else
+                      gh release create "$TAG" arquivos/* --target "$GITHUB_SHA" --title "Fig.Feed Download $VERSAO" --latest --notes-file notas.md
+                  fi
