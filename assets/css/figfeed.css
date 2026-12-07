@@ -1,0 +1,105 @@
+/* ==========================================================
+   Fig.Feed Download — visual do Fig.Feed (tema "figfeed")
+   Fica por cima do index.css. Os outros temas continuam iguais.
+   ========================================================== */
+
+:root[theme="figfeed"] body {
+	font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+	font-size: 15px;
+	letter-spacing: -0.005em;
+}
+
+/* ---------- Título grande (igual ao site) ---------- */
+.ff-hero { display: none; }
+:root[theme="figfeed"] .ff-hero { display: block; text-align: center; margin: 18px auto 4px; }
+.ff-wm {
+	display: inline-flex; align-items: center; gap: 0.16em;
+	font-size: 76px; font-weight: 500; letter-spacing: -0.055em; line-height: 0.9; color: #0a0a0a;
+}
+.ff-photo {
+	display: inline-block; width: 0.74em; height: 0.92em; border-radius: 0.08em;
+	background: url(../images/bolinhas.jpg) center/cover;
+}
+.ff-lead { margin: 14px 0 0; color: #555; font-size: 15px; }
+
+/* ---------- Barra lateral ---------- */
+:root[theme="figfeed"] .sidebar { background: #ffffff; border-right: 1px solid #efefef; backdrop-filter: none; }
+:root[theme="figfeed"] .sidebar-brand-icon { border-radius: 9px; }
+:root[theme="figfeed"] .sidebar-brand-title { font-weight: 600; letter-spacing: -0.02em; color: #0a0a0a; }
+:root[theme="figfeed"] .sidebar-brand-title .brand-accent { color: #7a7a7a; font-weight: 500; }
+:root[theme="figfeed"] .sidebar-nav .nav-item { color: #7a7a7a; border-radius: 99px; font-weight: 500; }
+:root[theme="figfeed"] .sidebar-nav .nav-item:hover { background: #f4f4f4; color: #0a0a0a; }
+:root[theme="figfeed"] .sidebar-nav .nav-item.active,
+:root[theme="figfeed"] .sidebar.collapsed .nav-item.active { background: #0a0a0a; color: #ffffff; }
+:root[theme="figfeed"] .sidebar-nav .nav-item.active svg { color: #ffffff; }
+:root[theme="figfeed"] .sidebar-toggle-btn { border-radius: 99px; }
+
+/* ---------- Botão principal: colar o link ---------- */
+:root[theme="figfeed"] #pasteUrl,
+:root[theme="figfeed"] #pasteLink,
+:root[theme="figfeed"] #pasteLinkSelective {
+	background: #0a0a0a; color: #fff; border-radius: 99px; padding: 16px 30px;
+	font-weight: 500; font-size: 16px; box-shadow: 0 14px 40px rgba(0, 0, 0, 0.12);
+}
+:root[theme="figfeed"] #pasteUrl:hover,
+:root[theme="figfeed"] #pasteLink:hover,
+:root[theme="figfeed"] #pasteLinkSelective:hover { background: #222; transform: translateY(-1px); }
+:root[theme="figfeed"] #pasteUrl:active,
+:root[theme="figfeed"] #pasteUrl.active { background: #000; box-shadow: none; }
+:root[theme="figfeed"] .paste-keys .key { background: rgba(255, 255, 255, 0.14); border: 0; box-shadow: none; color: #9be9a8; border-radius: 8px; font-family: Menlo, Consolas, monospace; }
+
+/* ---------- Seletores em pílula (Single/Multiple etc.) ---------- */
+:root[theme="figfeed"] .mode-toggle-group { background: #f4f4f4; border: 0; border-radius: 99px; }
+:root[theme="figfeed"] .mode-btn { border-radius: 99px; color: #666; font-weight: 500; }
+:root[theme="figfeed"] .mode-btn.active { background: #ffffff; color: #0a0a0a; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1); }
+:root[theme="figfeed"] .auto-mode-btn,
+:root[theme="figfeed"] .path-picker-pill { border-radius: 99px; border: 1px solid #e7e7e7; background: #fff; color: #333; }
+:root[theme="figfeed"] .auto-mode-btn.active { background: #d9f5de; border-color: #d9f5de; color: #216e39; }
+:root[theme="figfeed"] .auto-mode-btn.active .auto-bolt-icon { fill: #32A350; color: #32A350; }
+
+/* ---------- Estado vazio ---------- */
+:root[theme="figfeed"] .empty-state-card { opacity: 1; }
+:root[theme="figfeed"] .empty-state-icon { background: #f4f3f0; color: #0a0a0a; opacity: 1; }
+:root[theme="figfeed"] .empty-state-card h3 { font-weight: 500; letter-spacing: -0.02em; }
+:root[theme="figfeed"] .empty-state-card p { color: #8a8a8a; }
+
+/* ---------- Botões em geral ---------- */
+:root[theme="figfeed"] button { font-family: inherit; }
+:root[theme="figfeed"] .greenBtn,
+:root[theme="figfeed"] .blueBtn,
+:root[theme="figfeed"] .submitBtn,
+:root[theme="figfeed"] .btn-primary,
+:root[theme="figfeed"] #videoDownload,
+:root[theme="figfeed"] #audioDownload,
+:root[theme="figfeed"] #extractBtn {
+	background: #0a0a0a !important; color: #fff !important; border: 0 !important;
+	border-radius: 99px !important; box-shadow: none !important; font-weight: 500;
+}
+:root[theme="figfeed"] .redBtn { border-radius: 99px !important; }
+
+/* ---------- Cartões, campos e listas ---------- */
+:root[theme="figfeed"] input[type="text"],
+:root[theme="figfeed"] input[type="number"],
+:root[theme="figfeed"] select,
+:root[theme="figfeed"] textarea { border-radius: 14px; border: 1px solid #e7e7e7; background: #fff; color: #0a0a0a; }
+:root[theme="figfeed"] input:focus,
+:root[theme="figfeed"] select:focus,
+:root[theme="figfeed"] textarea:focus { border-color: #0a0a0a; outline: none; }
+:root[theme="figfeed"] .item,
+:root[theme="figfeed"] .download-item,
+:root[theme="figfeed"] .about-info-card,
+:root[theme="figfeed"] .pref-card,
+:root[theme="figfeed"] .settings-card { border-radius: 20px; }
+
+/* barra de progresso no verde da logo */
+:root[theme="figfeed"] .progress-fill,
+:root[theme="figfeed"] .progressBar,
+:root[theme="figfeed"] #progressBarFill { background: #32A350 !important; }
+
+/* ---------- Tela Sobre ---------- */
+:root[theme="figfeed"] .about-logo { border-radius: 22%; }
+:root[theme="figfeed"] .about-app-name { font-weight: 500; letter-spacing: -0.03em; }
+:root[theme="figfeed"] .about-version-badge { background: #d9f5de; color: #216e39; border-radius: 99px; }
+:root[theme="figfeed"] .about-link-btn { border-radius: 99px; }
+:root[theme="figfeed"] .about-link-primary { background: #0a0a0a; color: #fff; }
+:root[theme="figfeed"] .about-footer-note { line-height: 1.7; }

@@ -1,0 +1,121 @@
+{
+	"dependencies": {
+		"electron-updater": "^6.8.9",
+		"systeminformation": "^5.31.7",
+		"yt-dlp-wrap-plus": "^2.5.0"
+	},
+	"name": "figfeed-download",
+	"version": "1.0.0",
+	"main": "main.js",
+	"scripts": {
+		"start": "electron .",
+		"test": "playwright test",
+		"test:ffmpeg": "node tests/ffmpeg-integration.js",
+		"dist": "electron-builder",
+		"debug": "electron --inspect=5858 .",
+		"windows": "electron-builder -w",
+		"linux": "electron-builder -l",
+		"mac": "electron-builder -m",
+		"gh-windows": "electron-builder -w --publish=always",
+		"gh-linux": "electron-builder -l --publish=always",
+		"gh-mac": "electron-builder -m --publish=always"
+	},
+	"author": {
+		"name": "João Pereira (Fig.Feed)",
+		"email": "work@jvpereira.cc"
+	},
+	"publish": {
+		"provider": "github",
+		"owner": "hakachi7",
+		"repo": "figfeed-download",
+		"private": false,
+		"releaseType": "release"
+	},
+	"license": "GPL-3.0",
+	"description": "Fig.Feed Download — baixe vídeo, foto ou áudio de qualquer link. Baseado no ytDownloader (GPL-3.0).",
+	"devDependencies": {
+		"@playwright/test": "^1.45.0",
+		"electron": "^44.6.0",
+		"electron-builder": "^26.15.7",
+		"typescript": "^5.3.3"
+	},
+	"build": {
+		"productName": "FigFeed Download",
+		"appId": "cc.jvpereira.figfeed.download",
+		"copyright": "Copyright © João Pereira (Fig.Feed) · baseado no ytDownloader © Andrew (GPL-3.0)",
+		"artifactName": "FigFeed-Download.${ext}",
+		"files": [
+			"./resources/**/*",
+			"main.js",
+			"preload.js",
+			"./html/**/*",
+			"./resources/**/*",
+			"./public/**/*",
+			"package.json",
+			"./assets/**/*",
+			"./src/*.js",
+			"./ffmpeg/**/*",
+			"!ffmpeg.patch",
+			"translations"
+		],
+		"electronLanguages": [
+			"en-US",
+			"pt-BR"
+		],
+		"mac": {
+			"category": "Utility",
+			"target": [
+				"zip",
+				"dmg"
+			],
+			"artifactName": "FigFeed-Download-Mac-${arch}.${ext}",
+			"identity": null
+		},
+		"dmg": {
+			"contents": [
+				{
+					"x": 130,
+					"y": 220
+				},
+				{
+					"x": 410,
+					"y": 220,
+					"type": "link",
+					"path": "/Applications"
+				}
+			],
+			"sign": false
+		},
+		"asar": false,
+		"directories": {
+			"buildResources": "resources",
+			"output": "release"
+		},
+		"toolsets": {
+			"appimage": "1.0.3"
+		},
+		"linux": {
+			"target": [
+				"AppImage"
+			],
+			"category": "Utility",
+			"artifactName": "${productName}_Linux.${ext}"
+		},
+		"win": {
+			"icon": "resources/icon.ico",
+			"target": [
+				"nsis",
+				"zip"
+			],
+			"artifactName": "FigFeed-Download-Windows-Setup.${ext}"
+		},
+		"nsis": {
+			"allowToChangeInstallationDirectory": true,
+			"oneClick": false,
+			"deleteAppDataOnUninstall": true,
+			"license": "./LICENSE.rtf",
+			"shortcutName": "Fig.Feed Download",
+			"uninstallDisplayName": "Fig.Feed Download"
+		}
+	}
+}

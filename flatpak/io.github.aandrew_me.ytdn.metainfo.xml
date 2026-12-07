@@ -1,0 +1,300 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop">
+  <id>io.github.aandrew_me.ytdn</id>
+  <name>ytDownloader</name>
+  <launchable type="desktop-id">io.github.aandrew_me.ytdn.desktop</launchable>
+  <developer id="io.github.aandrew_me">
+    <name>Andrew</name>
+  </developer>
+  <url type="bugtracker">https://github.com/aandrew-me/ytDownloader/issues</url>
+  <url type="translate">
+    https://github.com/aandrew-me/ytDownloader?tab=readme-ov-file#internationalization-localization-</url>
+  <summary>Download videos and audios from hundreds of sites</summary>
+  <description>
+    <p>ytDownloader (Formerly know as Youtube Downloader Plus) lets you download videos and audios
+      of different qualities from hundreds of
+      sites including the popular ones but not limited to Youtube, Facebook, Instagram, Tiktok,
+      Twitter, Twitch and so on.</p>
+    <p>✔️ Supports high quality video resolutions</p>
+    <p>✔️ Video Compressor with Hardware Acceleration</p>
+    <p>✔️ Supports audio extraction in multiple formats</p>
+    <p>✔️ Supports playlist downloads</p>
+    <p>✔️ Supports downloading particular ranges</p>
+    <p>✔️ Supports downloading subtitles</p>
+    <p>✔️ Supports multiple themes</p>
+    <p>✔️ Completely free and open source</p>
+    <p>✔️ Fast download speeds</p>
+  </description>
+  <project_license>GPL-3.0</project_license>
+  <metadata_license>CC0-1.0</metadata_license>
+  <screenshots>
+    <screenshot type="default">
+      <image>
+        https://github.com/user-attachments/assets/89d484b0-9413-416c-9c3b-e322f6d93ca8
+      </image>
+      <caption>ytDownloader homepage</caption>
+    </screenshot>
+
+    <screenshot>
+      <image>
+        https://github.com/user-attachments/assets/00717c5b-39c3-4c47-a51c-855fa9d85673
+      </image>
+      <caption>ytDownloader playlist page</caption>
+    </screenshot>
+
+    <screenshot>
+      <image>
+        https://github.com/user-attachments/assets/b7907b1a-be3d-4910-b210-ddae9e4c215a
+      </image>
+      <caption>ytDownloader video compressor</caption>
+    </screenshot>
+
+    <screenshot>
+      <image>
+        https://github.com/user-attachments/assets/cab933db-a591-4483-9ddc-8ff6cb3a94b9
+      </image>
+      <caption>ytDownloader preferences</caption>
+    </screenshot>
+
+  </screenshots>
+  <url type="homepage">https://github.com/aandrew-me/ytDownloader</url>
+
+  <content_rating type="oars-1.1" />
+
+  <releases>
+      <release version="4.2.0" date="2026-11-25">
+      <description>
+        <p>Added a toggle to download videos in highly compatible mode</p>
+        <p>Added a retry button for media downloads</p>
+        <p>Playlist URLs pasted into the app now automatically redirect to the playlist page</p>
+        <p>Updated Snap core to v24</p>
+        <p>Improved yt-dlp custom argument processing</p>
+        <p>Improved the proxy settings UI</p>
+        <p>Added Linux ARM64 builds</p>
+      </description>
+    </release>
+    
+    <release version="4.1.0" date="2026-11-09">
+      <description>
+        <p>Added subtitle downloading support</p>
+        <p>Added chapter downloading and selection support</p>
+        <p>Added an in-app log viewer page</p>
+        <p>Added a playlist download progress bar</p>
+        <p>Added a progress indicator for trimmed videos</p>
+        <p>Added an option to configure concurrent download fragments</p>
+        <p>Added a toggle for embedding thumbnails</p>
+        <p>Added a 'No video' option to the Compressor</p>
+        <p>Updated Electron to v44</p>
+        <p>Improved error messages for download failures</p>
+        <p>Preferred codecs are now considered for automatic and batch downloads</p>
+        <p>Keyframe cuts are now used for audio extraction</p>
+        <p>Fixed an audio offset issue when trimming</p>
+        <p>Fixed an issue where preferred formats could override presets in automatic downloads</p>
+        <p>Fixed the audio icon not displaying on videos with audio</p>
+        <p>Fixed system proxy text not updating in settings</p>
+        <p>Fixed AppImage environment detection</p>
+        <p>Fixed macOS JavaScript runtime issues</p>
+        <p>Translated all previously untranslated texts</p>
+      </description>
+    </release>
+
+    <release version="4.0.0" date="2026-08-25">
+      <description>
+        <p>Redesigned as a Single Page Application with a sidebar and updated UI elements</p>
+        <p>Improved default format selection</p>
+        <p>Homepage: Added batch download, auto download media, video output format selection, and
+          option to view yt-dlp command</p>
+        <p>Homepage: Improved download start speed, added pause option, and added video bitrate
+          display in format list</p>
+        <p>Playlist page: Added Selective mode, improved download items UI, and improved menu UI</p>
+        <p>Compressor page: Minor optimizations</p>
+        <p>Preferences page: Added UI zoom, global hotkeys, update channels selection, and
+          individual site cookie pasting</p>
+        <p>Preferences page: Improved output template settings and language selection</p>
+        <p>Preferences page: Added ability to set yt-dlp channel, use system yt-dlp, and use system
+          ffmpeg &amp; ffprobe</p>
+        <p>Bug fixes and minor UI/UX improvements</p>
+      </description>
+    </release>
+
+    <release version="3.22.0" date="2026-07-17">
+      <description>
+        <p>Improved format listing UI</p>
+        <p>Redesigned Preferences page</p>
+        <p>Added Youtube Search feature</p>
+        <p>Added output template support for video/audio files</p>
+        <p>Added URL validation to prevent XSS attacks</p>
+        <p>Added automatic system proxy detection</p>
+        <p>Playlist improvements: Improved UI of download items, added cancel button</p>
+        <p>Minor bug fixes</p>
+      </description>
+    </release>
+
+    <release version="3.20.3" date="2026-06-11">
+      <description>
+        <p>Minor fixes and enhancements</p>
+      </description>
+    </release>
+
+    <release version="3.20.2" date="2025-11-27">
+      <description>
+        <p>Bring back cookie related info</p>
+      </description>
+    </release>
+
+
+    <release version="3.20.0" date="2025-11-22">
+      <description>
+        <p>Added download history</p>
+        <p>Added JS runtime support as per new yt-dlp requirements. The app will now ship with a
+          nodejs binary. Youtube downloads should be more stable.</p>
+        <p>Added slider for range selection.</p>
+        <p>Added progress for yt-dlp download and update</p>
+        <p>Translation updates, added new languages.</p>
+        <p>Added custom built ffmpeg, ffprobe for Windows and Linux builds.</p>
+        <p>Added support to add custom yt-dlp arguments</p>
+        <p>Fixed incorrect resolution downloads for playlists.</p>
+        <p>Added showing approximate file sizes when possible.</p>
+        <p>Improved user interface.</p>
+        <p>Minor bug fixes.</p>
+        <p>Major code refactoring.</p>
+      </description>
+    </release>
+
+    <release version="3.19.2" date="2025-09-06">
+      <description>
+        <p>Improved app performance</p>
+        <p>UI improvements</p>
+        <p>Fixed minor bugs</p>
+      </description>
+    </release>
+    <release version="3.19.1" date="2025-05-20">
+      <description>
+        <p>Added support for chapters</p>
+        <p>UI improvements</p>
+      </description>
+    </release>
+    <release version="3.19.0" date="2025-02-09">
+      <description>
+        <p>Added Video Compressor with Hardware Acceleration (Beta)</p>
+        <p>Bug fixes</p>
+      </description>
+    </release>
+    <release version="3.18.5" date="2024-11-29">
+      <description>
+        <p>Bug fixes</p>
+      </description>
+    </release>
+    <release version="3.18.4" date="2024-11-3">
+      <description>
+        <p>Bug fixes</p>
+      </description>
+    </release>
+    <release version="3.18.3" date="2024-10-10">
+      <description>
+        <p>Fixes and enhancements</p>
+      </description>
+    </release>
+    <release version="3.18.2" date="2024-8-25">
+      <description>
+        <p>Design enhancements</p>
+        <p>Added removal of old windows updates</p>
+        <p>Ignore unavailable videos for playlists</p>
+        <p>Fixed issues with config file on resize</p>
+      </description>
+    </release>
+    <release version="3.18.0" date="2024-6-02">
+      <description>
+        <p>Added proxy support</p>
+        <p>Added button to clear downloads</p>
+        <p>Fixed download errors</p>
+        <p>Added compatibility for X(Twitter)</p>
+        <p>Minor enhancements</p>
+      </description>
+    </release>
+    <release version="3.17.4" date="2024-4-21">
+      <description>
+        <p>Added Chinese language</p>
+        <p>Fixed video trim info to filename</p>
+      </description>
+    </release>
+    <release version="3.17.3" date="2024-3-03">
+      <description>
+        <p>Fixed formats not being shown</p>
+        <p>Added Arabic language</p>
+      </description>
+    </release>
+    <release version="3.17.2" date="2024-2-23">
+      <description>
+        <p>Fixed conflicts with same filenames</p>
+        <p>Fixed formats not being selected properly</p>
+      </description>
+    </release>
+    <release version="3.17.1" date="2024-1-27">
+      <description>
+        <p>Fixed config file not being used when getting info</p>
+      </description>
+    </release>
+    <release version="3.17.0" date="2024-1-27">
+      <description>
+        <p>Changelog</p>
+        <ul>
+          <li>Added option to choose audio for video</li>
+          <li>Webm options will be hidden by default</li>
+          <li>Enhancements</li>
+        </ul>
+      </description>
+    </release>
+    <release version="3.16.1" date="2023-12-26" />
+    <release version="3.16.0" date="2023-12-24" />
+    <release version="3.15.1" date="2023-11-26" />
+    <release version="3.15.0" date="2023-10-29" />
+    <release version="3.14.3" date="2023-10-21" />
+    <release version="3.14.2" date="2023-8-8" />
+    <release version="3.14.1" date="2023-6-11" />
+    <release version="3.14.0" date="2023-5-17" />
+    <release version="3.13.0" date="2023-4-25" />
+    <release version="3.12.2" date="2023-4-8" />
+    <release version="3.12.1" date="2023-3-24" />
+    <release version="3.12.0" date="2023-2-26" />
+    <release version="3.11.0" date="2023-1-30" />
+    <release version="3.10.6" date="2023-1-24" />
+    <release version="3.10.5" date="2023-1-22" />
+    <release version="3.10.4" date="2023-1-19" />
+    <release version="3.10.3" date="2023-1-16" />
+    <release version="3.10.2" date="2023-1-3" />
+    <release version="3.10.1" date="2022-12-26" />
+    <release version="3.10.0" date="2022-12-24" />
+    <release version="3.9.0" date="2022-11-27" />
+    <release version="3.8.1" date="2022-11-20" />
+    <release version="3.8.0" date="2022-11-12" />
+    <release version="3.7.2" date="2022-11-10" />
+    <release version="3.7.1" date="2022-11-1" />
+    <release version="3.7.0" date="2022-11-1" />
+    <release version="3.6.3" date="2022-10-27" />
+    <release version="3.6.2" date="2022-10-13" />
+    <release version="3.6.1" date="2022-10-03" />
+    <release version="3.6.0" date="2022-10-03" />
+    <release version="3.5.3" date="2022-09-23" />
+    <release version="3.5.2" date="2022-09-22" />
+    <release version="3.5.1" date="2022-09-18" />
+    <release version="3.5.0" date="2022-09-18" />
+    <release version="3.4.0" date="2022-09-14" />
+    <release version="3.3.3" date="2022-09-14" />
+    <release version="3.3.2" date="2022-09-13" />
+    <release version="3.3.1" date="2022-09-10" />
+    <release version="3.3.0" date="2022-09-8" />
+    <release version="3.2.2" date="2022-09-7" />
+    <release version="3.2.1" date="2022-09-6" />
+    <release version="3.2.0" date="2022-09-5" />
+    <release version="3.1.0" date="2022-08-31" />
+    <release version="3.0.0" date="2022-08-29" />
+    <release version="2.1.2" date="2022-08-28" />
+    <release version="2.1.1" date="2022-08-27" />
+    <release version="2.1.0" date="2022-08-27" />
+    <release version="2.0.4" date="2022-08-26" />
+    <release version="2.0.3" date="2022-08-23" />
+    <release version="2.0.1" date="2022-08-10" />
+    <release version="2.0" date="2022-08-05" />
+  </releases>
+</component>

@@ -1,0 +1,1307 @@
+const { test, expect } = require("@playwright/test");
+const {
+	launchApp,
+	getExecutedCommands,
+	clearExecutedCommands,
+} = require("./helpers/electronApp");
+
+async function waitForInfoPanel(page) {
+	await page.waitForFunction(() => {
+		const el = document.getElementById("hidden");
+		return el && el.style.display === "inline-block";
+	});
+}
+
+async function triggerClick(page, elementId) {
+	await page.evaluate((id) => {
+		const el = document.getElementById(id);
+		if (el) el.click();
+	}, elementId);
+}
+
+test.describe("Main Page Download Tests", () => {
+	let electronApp;
+	let page;
+
+	test.beforeEach(async () => {
+		const res = await launchApp();
+		electronApp = res.app;
+		page = res.page;
+	});
+
+	test.afterEach(async () => {
+		if (electronApp) {
+			await electronApp.close();
+		}
+	});
+
+	test("paste button is disabled during link fetching and re-enabled after completion", async () => {
+		const testUrl = "https://www.youtube.com/watch?v=dQw4w9WgXcQ";
+
+		await page.evaluate((url) => {
+			window.electronAPI.clipboard.writeText(url);
+		}, testUrl);
+
+		// Trigger click and check disabled state immediately (synchronously set on click)
+		const isDisabledDuringFetch = await page.evaluate(() => {
+			const btn = document.getElementById("pasteUrl");
+			btn.click();
+			return btn.disabled;
+		});
+		expect(isDisabledDuringFetch).toBe(true);
+
+		// Wait for info panel to be populated and displayed
+		await waitForInfoPanel(page);
+
+		// Verify paste button is re-enabled after fetching completes
+		const isEnabledAfter = await page.$eval("#pasteUrl", (btn) => !btn.disabled);
+		expect(isEnabledAfter).toBe(true);
+	});
+
+	test("video download produces correct yt-dlp command", async () => {
+		const testUrl = "https://www.youtube.com/watch?v=dQw4w9WgXcQ";
+
+		await page.evaluate((url) => {
+			window.electronAPI.clipboard.writeText(url);
+		}, testUrl);
+
+		// Click paste button to fetch info
+		await page.click("#pasteUrl");
+
+		// Wait for info panel to be populated and displayed
+		await waitForInfoPanel(page);
+
+		await clearExecutedCommands(page);
+
+		// Trigger "Download Video"
+		await triggerClick(page, "videoDownload");
+
+		await page.waitForFunction(() => {
+			const cmds = window.__executedCommands || [];
+			return cmds.some((cmd) => cmd.includes("-f"));
+		});
+
+		// Retrieve executed commands
+		const commands = await getExecutedCommands(page);
+		expect(commands.length).toBeGreaterThan(0);
+
+		// Find download command (the one with -f flag)
+		const downloadCmd = commands.find((cmd) => cmd.includes("-f"));
+		expect(downloadCmd).toBeDefined();
+
+		// Verify command structure
+		expect(downloadCmd).toContain("-f");
+		expect(downloadCmd).toContain("-P");
+		expect(downloadCmd).toContain("-o");
+		expect(downloadCmd).toContain("--ffmpeg-location");
+		expect(downloadCmd.join(" ")).toContain("dQw4w9WgXcQ");
+	});
+
+	test("audio download produces correct yt-dlp command", async () => {
+		const testUrl = "https://www.youtube.com/watch?v=dQw4w9WgXcQ";
+
+		await page.evaluate((url) => {
+			window.electronAPI.clipboard.writeText(url);
+		}, testUrl);
+
+		// Fetch info
+		await page.click("#pasteUrl");
+		await waitForInfoPanel(page);
+
+		// Switch to Audio tab
+		await page.evaluate(() => document.getElementById("audioToggle").click());
+
+		// Ensure audio format select has a valid option value selected
+		await page.evaluate(() => {
+			const sel = document.getElementById("audioFormatSelect");
+			if (!sel.value && sel.options.length > 0) {
+				sel.value = sel.options[0].value;
+			}
+		});
+
+		await clearExecutedCommands(page);
+
+		// Trigger "Download Audio"
+		await triggerClick(page, "audioDownload");
+
+		await page.waitForFunction(() => {
+			const cmds = window.__executedCommands || [];
+			return cmds.some((cmd) => cmd.includes("-f"));
+		});
+
+		const commands = await getExecutedCommands(page);
+		expect(commands.length).toBeGreaterThan(0);
+
+		const downloadCmd = commands.find((cmd) => cmd.includes("-f"));
+		expect(downloadCmd).toBeDefined();
+
+		// Verify audio download args
+		expect(downloadCmd).toContain("-f");
+		expect(downloadCmd).toContain("-P");
+		expect(downloadCmd).toContain("-o");
+		expect(downloadCmd.join(" ")).toContain("dQw4w9WgXcQ");
+	});
+
+	test("audio extract produces correct yt-dlp command", async () => {
+		const testUrl = "https://www.youtube.com/watch?v=dQw4w9WgXcQ";
+
+		await page.evaluate((url) => {
+			window.electronAPI.clipboard.writeText(url);
+		}, testUrl);
+
+		// Fetch info
+		await page.click("#pasteUrl");
+		await waitForInfoPanel(page);
+
+		// Switch to Audio tab
+		await page.evaluate(() => document.getElementById("audioToggle").click());
+
+		// Select extract format mp3
+		await page.evaluate(() => {
+			const sel = document.getElementById("extractSelection");
+			if (sel) {
+				sel.value = "mp3";
+				sel.dispatchEvent(new Event("change", { bubbles: true }));
+			}
+		});
+
+		await clearExecutedCommands(page);
+
+		// Trigger Extract
+		await triggerClick(page, "extractBtn");
+
+		await page.waitForFunction(() => {
+			const cmds = window.__executedCommands || [];
+			return cmds.some((cmd) => cmd.includes("-x"));
+		});
+
+		const commands = await getExecutedCommands(page);
+		expect(commands.length).toBeGreaterThan(0);
+
+		const extractCmd = commands.find((cmd) => cmd.includes("-x"));
+		expect(extractCmd).toBeDefined();
+
+		// Verify extract args
+		expect(extractCmd).toContain("-x");
+		expect(extractCmd).toContain("--audio-format");
+		expect(extractCmd).toContain("mp3");
+		expect(extractCmd).toContain("--audio-quality");
+		expect(extractCmd).toContain("--embed-thumbnail");
+		expect(extractCmd).toContain("-P");
+		expect(extractCmd).toContain("-o");
+		expect(extractCmd.some((arg) => arg.includes("dQw4w9WgXcQ"))).toBe(true);
+	});
+
+	test("info panel hides immediately when download starts", async () => {
+		const testUrl = "https://www.youtube.com/watch?v=dQw4w9WgXcQ";
+
+		await page.evaluate((url) => {
+			window.electronAPI.clipboard.writeText(url);
+		}, testUrl);
+
+		await page.click("#pasteUrl");
+		await waitForInfoPanel(page);
+
+		await triggerClick(page, "videoDownload");
+
+		const isHiddenImmediately = await page.evaluate(() => {
+			const el = document.getElementById("hidden");
+			return el && el.style.display === "none";
+		});
+
+		expect(isHiddenImmediately).toBe(true);
+	});
+
+	test("video download with output format selected remuxes into chosen container", async () => {
+		const testUrl = "https://www.youtube.com/watch?v=dQw4w9WgXcQ";
+
+		await page.evaluate((url) => {
+			window.electronAPI.clipboard.writeText(url);
+		}, testUrl);
+
+		await page.click("#pasteUrl");
+		await waitForInfoPanel(page);
+
+		// Open "More options"
+		await triggerClick(page, "advancedVideoToggle");
+
+		// Select mp4 output format
+		await page.selectOption("#homeOutputFormatSelect", "mp4");
+
+		await clearExecutedCommands(page);
+
+		await triggerClick(page, "videoDownload");
+
+		await page.waitForFunction(() => {
+			const cmds = window.__executedCommands || [];
+			return cmds.some((cmd) => cmd.includes("-f"));
+		});
+
+		const commands = await getExecutedCommands(page);
+		const downloadCmd = commands.find((cmd) => cmd.includes("-f"));
+		expect(downloadCmd).toBeDefined();
+		expect(downloadCmd).toContain("--recode-video");
+		expect(downloadCmd).toContain("mp4");
+		expect(downloadCmd).toContain("--merge-output-format");
+	});
+
+	test("video download with mkv output format passes mkv container args", async () => {
+		const testUrl = "https://www.youtube.com/watch?v=dQw4w9WgXcQ";
+
+		await page.evaluate((url) => {
+			window.electronAPI.clipboard.writeText(url);
+		}, testUrl);
+
+		await page.click("#pasteUrl");
+		await waitForInfoPanel(page);
+
+		// Open "More options"
+		await triggerClick(page, "advancedVideoToggle");
+
+		// Select mkv output format
+		await page.selectOption("#homeOutputFormatSelect", "mkv");
+
+		await clearExecutedCommands(page);
+
+		await triggerClick(page, "videoDownload");
+
+		await page.waitForFunction(() => {
+			const cmds = window.__executedCommands || [];
+			return cmds.some((cmd) => cmd.includes("-f"));
+		});
+
+		const commands = await getExecutedCommands(page);
+		const downloadCmd = commands.find((cmd) => cmd.includes("-f"));
+		expect(downloadCmd).toBeDefined();
+		expect(downloadCmd).toContain("--recode-video");
+		expect(downloadCmd).toContain("mkv");
+		expect(downloadCmd).toContain("--merge-output-format");
+	});
+
+	test("download automatically retries with live URL if --load-info-json fails", async () => {
+		const testUrl = "https://www.youtube.com/watch?v=dQw4w9WgXcQ";
+
+		await page.evaluate((url) => {
+			window.electronAPI.clipboard.writeText(url);
+		}, testUrl);
+
+		await page.click("#pasteUrl");
+		await waitForInfoPanel(page);
+
+		// Arm mock to fail on the first --load-info-json execution
+		await page.evaluate(() => {
+			window.__mockFailOnLoadInfoJson = true;
+		});
+
+		await clearExecutedCommands(page);
+
+		// Trigger download
+		await triggerClick(page, "videoDownload");
+
+		// Wait until second command (fallback with direct URL) is executed
+		await page.waitForFunction(() => {
+			const cmds = window.__executedCommands || [];
+			return (
+				cmds.length >= 2 &&
+				cmds.some(
+					(cmd) =>
+						cmd.includes("-f") &&
+						cmd.includes("https://www.youtube.com/watch?v=dQw4w9WgXcQ"),
+				)
+			);
+		});
+
+		const commands = await getExecutedCommands(page);
+		expect(commands.length).toBeGreaterThanOrEqual(2);
+
+		const firstCmd = commands[0];
+		const retryCmd = commands[commands.length - 1];
+
+		// First command should have used --load-info-json
+		expect(firstCmd).toContain("--load-info-json");
+
+		// Retry command should have fallen back to URL without --load-info-json
+		expect(retryCmd).not.toContain("--load-info-json");
+		expect(retryCmd).toContain(testUrl);
+	});
+
+	test("clicking video title in download item opens video URL in default browser", async () => {
+		const testUrl = "https://www.youtube.com/watch?v=dQw4w9WgXcQ";
+
+		await page.evaluate((url) => {
+			window.electronAPI.clipboard.writeText(url);
+		}, testUrl);
+
+		await page.click("#pasteUrl");
+		await waitForInfoPanel(page);
+
+		await triggerClick(page, "videoDownload");
+
+		// Wait for download item to appear in download list
+		await page.waitForSelector("#list .item");
+
+		// Verify title element exists and has proper title attribute
+		const titleEl = await page.$("#list .item .itemTitle");
+		expect(titleEl).not.toBeNull();
+		const titleText = await titleEl.innerText();
+		expect(titleText).toContain("Test YouTube Video Title");
+
+		// Verify role and tabindex
+		const role = await titleEl.getAttribute("role");
+		const tabindex = await titleEl.getAttribute("tabindex");
+		expect(role).toBe("link");
+		expect(tabindex).toBe("0");
+
+		// Click the title
+		await titleEl.click();
+
+		// Verify shell.openExternal was called with testUrl
+		await page.waitForFunction(() => (window.electronAPI.shell.getOpenedExternalUrls() || []).length > 0);
+		const openedUrls = await page.evaluate(() => window.electronAPI.shell.getOpenedExternalUrls() || []);
+		expect(openedUrls).toContain(testUrl);
+	});
+
+	test("clicking Command button opens modal showing yt-dlp command with copy button", async () => {
+		const testUrl = "https://www.youtube.com/watch?v=dQw4w9WgXcQ";
+
+		await page.evaluate((url) => {
+			window.electronAPI.clipboard.writeText(url);
+		}, testUrl);
+
+		await page.click("#pasteUrl");
+		await waitForInfoPanel(page);
+
+		await triggerClick(page, "videoDownload");
+
+		// Wait for download item to appear
+		await page.waitForSelector("#list .item");
+
+		// Find visible command button (either action button or meta button)
+		const cmdBtn = page.locator("#list .item .cmdActionBtn:visible, #list .item .cmdMetaBtn:visible").first();
+		await cmdBtn.waitFor({ state: "visible" });
+
+		// Click command button
+		await cmdBtn.click();
+
+		// Modal should appear
+		await page.waitForSelector("#cmdModalBackdrop");
+		const codeTextEl = await page.$("#cmdCodeText");
+		expect(codeTextEl).not.toBeNull();
+		const codeText = await codeTextEl.innerText();
+		expect(codeText).toMatch(/yt-dlp|mock-ytdlp/);
+		expect(codeText).toContain("-f");
+		expect(codeText).toContain("dQw4w9WgXcQ");
+
+		// Click copy command button
+		await page.click("#cmdModalCopyBtn");
+
+		// Clipboard should contain the command
+		const copiedClipboardText = await page.evaluate(() => window.electronAPI.clipboard.readText());
+		expect(copiedClipboardText).toMatch(/yt-dlp|mock-ytdlp/);
+		expect(copiedClipboardText).toContain("-f");
+		expect(copiedClipboardText).toContain("dQw4w9WgXcQ");
+
+		// Close modal
+		await page.click("#cmdModalCloseBtn");
+		await page.waitForSelector("#cmdModalBackdrop", { state: "detached" });
+	});
+
+	test("download item has pause/resume button which pauses and resumes download", async () => {
+		const testUrl = "https://www.youtube.com/watch?v=dQw4w9WgXcQ";
+
+		// Instruct mock to stay in progress so download doesn't immediately close
+		await page.evaluate(() => {
+			window.__mockStayInProgress = true;
+		});
+
+		await page.evaluate((url) => {
+			window.electronAPI.clipboard.writeText(url);
+		}, testUrl);
+
+		await page.click("#pasteUrl");
+		await waitForInfoPanel(page);
+
+		await triggerClick(page, "videoDownload");
+
+		// Wait for download item and pause button to appear
+		const pauseBtn = await page.waitForSelector("#list .item .itemPause");
+		expect(pauseBtn).not.toBeNull();
+
+		// Initially, title should be "Pause"
+		const initialTitle = await pauseBtn.getAttribute("title");
+		expect(initialTitle).toMatch(/Pause/i);
+
+		// Click pause
+		await pauseBtn.click();
+
+		// Status should update to "Paused"
+		await page.waitForFunction(() => {
+			const statusEl = document.querySelector("#list .item .itemProgStatus");
+			return statusEl && statusEl.textContent.includes("Paused");
+		});
+
+		// Pause button title should now be "Resume"
+		const pausedTitle = await pauseBtn.getAttribute("title");
+		expect(pausedTitle).toMatch(/Resume/i);
+
+		// Clear mock stay in progress flag so resuming can complete
+		await page.evaluate(() => {
+			window.__mockStayInProgress = false;
+		});
+
+		// Click resume
+		await pauseBtn.click();
+
+		// Download should resume and complete
+		await page.waitForSelector("#list .item .itemActions", {
+			state: "visible",
+			timeout: 5000,
+		});
+	});
+
+	test("clear downloads button appears on download completion and removes completed downloads", async () => {
+		const testUrl = "https://www.youtube.com/watch?v=dQw4w9WgXcQ";
+
+		await page.evaluate((url) => {
+			window.electronAPI.clipboard.writeText(url);
+		}, testUrl);
+
+		await page.click("#pasteUrl");
+		await waitForInfoPanel(page);
+
+		await triggerClick(page, "videoDownload");
+
+		// Wait for download item to complete
+		await page.waitForSelector("#list .item .itemActions", {
+			state: "visible",
+			timeout: 5000,
+		});
+
+		// Verify clear button becomes visible
+		const clearBtn = await page.waitForSelector("#clearBtn", {
+			state: "visible",
+			timeout: 5000,
+		});
+		expect(clearBtn).not.toBeNull();
+
+		// Click Clear Downloads
+		await page.click("#clearBtn");
+
+		// Verify download items are removed from list
+		await page.waitForFunction(() => {
+			const list = document.getElementById("list");
+			return list && list.children.length === 0;
+		});
+
+		// Verify clear button hides after clearing
+		await page.waitForFunction(() => {
+			const btn = document.getElementById("clearBtn");
+			return btn && btn.style.display === "none";
+		});
+	});
+
+	test("trimmed video download includes --force-keyframes-at-cuts", async () => {
+		const testUrl = "https://www.youtube.com/watch?v=dQw4w9WgXcQ";
+
+		await page.evaluate((url) => {
+			window.electronAPI.clipboard.writeText(url);
+		}, testUrl);
+
+		await page.click("#pasteUrl");
+		await waitForInfoPanel(page);
+
+		await page.evaluate(() => {
+			const minSlider = document.getElementById("min-slider");
+			const maxSlider = document.getElementById("max-slider");
+			if (minSlider) {
+				minSlider.value = "10";
+				minSlider.dispatchEvent(new Event("input", { bubbles: true }));
+			}
+			if (maxSlider) {
+				maxSlider.value = "20";
+				maxSlider.dispatchEvent(new Event("input", { bubbles: true }));
+			}
+		});
+
+		await clearExecutedCommands(page);
+		await triggerClick(page, "videoDownload");
+
+		await page.waitForFunction(() => {
+			const cmds = window.__executedCommands || [];
+			return cmds.some((cmd) => cmd.includes("--download-sections"));
+		});
+
+		const commands = await getExecutedCommands(page);
+		const downloadCmd = commands.find((cmd) => cmd.includes("--download-sections"));
+		expect(downloadCmd).toBeDefined();
+		expect(downloadCmd).toContain("--download-sections");
+		expect(downloadCmd).toContain("*00:10-00:20");
+		expect(downloadCmd).toContain("--force-keyframes-at-cuts");
+	});
+
+	test("displays available chapters and downloads selected chapter with --download-sections", async () => {
+		const testUrl = "https://www.youtube.com/watch?v=dQw4w9WgXcQ";
+
+		await page.evaluate(() => {
+			window.__mockMetadata = {
+				...window.__mockMetadata,
+				chapters: [
+					{ start_time: 0, end_time: 30, title: "Intro Chapter" },
+					{ start_time: 30, end_time: 90, title: "Main Chapter" },
+				],
+			};
+		});
+
+		await page.evaluate((url) => {
+			window.electronAPI.clipboard.writeText(url);
+		}, testUrl);
+
+		await page.click("#pasteUrl");
+		await waitForInfoPanel(page);
+
+		// Open "More options" to view chapters menu
+		await triggerClick(page, "advancedVideoToggle");
+
+		const chaptersVisible = await page.isVisible("#chaptersSection");
+		expect(chaptersVisible).toBe(true);
+
+		const chapterCount = await page.locator("#chaptersList .chapter-row").count();
+		expect(chapterCount).toBe(2);
+
+		await page.check("#chapter_cb_1");
+
+		const downloadBtnText = await page.textContent("#downloadChaptersBtn");
+		expect(downloadBtnText).toContain("(1)");
+
+		await clearExecutedCommands(page);
+		await page.click("#downloadChaptersBtn");
+
+		await page.waitForFunction(() => {
+			const cmds = window.__executedCommands || [];
+			return cmds.some((cmd) => cmd.includes("--download-sections"));
+		});
+
+		const commands = await getExecutedCommands(page);
+		const downloadCmd = commands.find((cmd) => cmd.includes("--download-sections"));
+		expect(downloadCmd).toBeDefined();
+		expect(downloadCmd).toContain("--download-sections");
+		expect(downloadCmd).toContain("*00:30-01:30");
+		expect(downloadCmd).toContain("--force-keyframes-at-cuts");
+		expect(downloadCmd).toContain("%(title)s - 2. Main Chapter.%(ext)s");
+	});
+
+	test("chapters with identical titles receive distinct filenames", async () => {
+		const testUrl = "https://www.youtube.com/watch?v=dQw4w9WgXcQ";
+
+		await page.evaluate(() => {
+			window.__mockMetadata = {
+				...window.__mockMetadata,
+				chapters: [
+					{ start_time: 10, end_time: 40, title: "Chorus" },
+					{ start_time: 40, end_time: 70, title: "Verse" },
+					{ start_time: 70, end_time: 100, title: "Chorus" },
+				],
+			};
+		});
+
+		await page.evaluate((url) => {
+			window.electronAPI.clipboard.writeText(url);
+		}, testUrl);
+
+		await page.click("#pasteUrl");
+		await waitForInfoPanel(page);
+
+		await triggerClick(page, "advancedVideoToggle");
+
+		// Select both "Chorus" chapters (index 0 and index 2)
+		await page.check("#chapter_cb_0");
+		await page.check("#chapter_cb_2");
+
+		await clearExecutedCommands(page);
+		await page.click("#downloadChaptersBtn");
+
+		await page.waitForFunction(() => {
+			const cmds = window.__executedCommands || [];
+			return cmds.filter((cmd) => cmd.includes("--download-sections")).length >= 2;
+		});
+
+		const commands = await getExecutedCommands(page);
+		const downloadCmds = commands.filter((cmd) => cmd.includes("--download-sections"));
+		expect(downloadCmds.length).toBe(2);
+
+		const filenames = downloadCmds.map((cmd) => {
+			const oIdx = cmd.indexOf("-o");
+			return oIdx !== -1 ? cmd[oIdx + 1] : "";
+		});
+
+		expect(filenames).toContain("%(title)s - 1. Chorus.%(ext)s");
+		expect(filenames).toContain("%(title)s - 3. Chorus.%(ext)s");
+	});
+
+	test("chapters titled only by index are not double-numbered", async () => {
+		const testUrl = "https://www.youtube.com/watch?v=dQw4w9WgXcQ";
+
+		await page.evaluate(() => {
+			window.__mockMetadata = {
+				...window.__mockMetadata,
+				chapters: [
+					{ start_time: 0, end_time: 30, title: "1" },
+					{ start_time: 30, end_time: 60, title: "2" },
+				],
+			};
+		});
+
+		await page.evaluate((url) => {
+			window.electronAPI.clipboard.writeText(url);
+		}, testUrl);
+
+		await page.click("#pasteUrl");
+		await waitForInfoPanel(page);
+
+		await triggerClick(page, "advancedVideoToggle");
+
+		await page.check("#chapter_cb_1");
+
+		await clearExecutedCommands(page);
+		await page.click("#downloadChaptersBtn");
+
+		await page.waitForFunction(() => {
+			const cmds = window.__executedCommands || [];
+			return cmds.some((cmd) => cmd.includes("--download-sections"));
+		});
+
+		const commands = await getExecutedCommands(page);
+		const downloadCmd = commands.find((cmd) => cmd.includes("--download-sections"));
+		expect(downloadCmd).toBeDefined();
+		expect(downloadCmd).toContain("%(title)s - 2.%(ext)s");
+		expect(downloadCmd).not.toContain("%(title)s - 2. 2.%(ext)s");
+	});
+
+	test("chapter downloads execute sequentially one at a time", async () => {
+		const testUrl = "https://www.youtube.com/watch?v=dQw4w9WgXcQ";
+
+		await page.evaluate(() => {
+			window.__mockStayInProgress = true;
+			window.__mockMetadata = {
+				id: "dQw4w9WgXcQ",
+				title: "Sequential Chapters",
+				duration: 300,
+				chapters: [
+					{ start_time: 0, end_time: 30, title: "Chapter 1" },
+					{ start_time: 30, end_time: 60, title: "Chapter 2" },
+				],
+			};
+		});
+
+		await page.evaluate((url) => {
+			window.electronAPI.clipboard.writeText(url);
+		}, testUrl);
+
+		await page.click("#pasteUrl");
+		await waitForInfoPanel(page);
+
+		await triggerClick(page, "advancedVideoToggle");
+
+		await page.check("#chapter_cb_0");
+		await page.check("#chapter_cb_1");
+
+		await clearExecutedCommands(page);
+		await page.click("#downloadChaptersBtn");
+
+		await page.waitForSelector("#list .item");
+
+		const statuses = await page.$$eval("#list .item .itemProgStatus", (els) =>
+			els.map((el) => el.textContent.trim()),
+		);
+		expect(statuses).toContain("Queued");
+
+		const commands = await getExecutedCommands(page);
+		const downloadCmds = commands.filter((cmd) => cmd.includes("--download-sections"));
+		expect(downloadCmds.length).toBe(1);
+
+		await page.evaluate(() => {
+			window.__mockStayInProgress = false;
+		});
+	});
+
+	test("failed chapter download drains queue and starts remaining chapters", async () => {
+		const testUrl = "https://www.youtube.com/watch?v=dQw4w9WgXcQ";
+
+		await page.evaluate(() => {
+			// Failing chapter exits with non-zero code 1 on both initial try and live retry
+			window.__mockExitCode = (args) =>
+				args.some((a) => typeof a === "string" && a.includes("Failing Chapter"))
+					? 1
+					: 0;
+			window.__mockMetadata = {
+				id: "dQw4w9WgXcQ",
+				title: "Failing Chapter Queue",
+				duration: 300,
+				chapters: [
+					{ start_time: 0, end_time: 30, title: "Failing Chapter" },
+					{ start_time: 30, end_time: 60, title: "Succeeding Chapter" },
+				],
+			};
+		});
+
+		await page.evaluate((url) => {
+			window.electronAPI.clipboard.writeText(url);
+		}, testUrl);
+
+		await page.click("#pasteUrl");
+		await waitForInfoPanel(page);
+
+		await triggerClick(page, "advancedVideoToggle");
+
+		await page.check("#chapter_cb_0");
+		await page.check("#chapter_cb_1");
+
+		await clearExecutedCommands(page);
+		await page.click("#downloadChaptersBtn");
+
+		// Wait until succeeding chapter command executes (triggered from queue after chapter 1 fails)
+		await page.waitForFunction(() => {
+			const cmds = window.__executedCommands || [];
+			return cmds.some((cmd) => cmd.includes("%(title)s - 2. Succeeding Chapter.%(ext)s"));
+		});
+
+		const commands = await getExecutedCommands(page);
+		const succeedingCmd = commands.find((cmd) =>
+			cmd.includes("%(title)s - 2. Succeeding Chapter.%(ext)s"),
+		);
+		expect(succeedingCmd).toBeDefined();
+
+		// Failing chapter should show error status in UI
+		await page.waitForSelector("#list .item .itemProgStatus.status-error");
+		const errorStatus = await page.$eval(
+			"#list .item .itemProgStatus.status-error",
+			(el) => el.textContent.trim(),
+		);
+		expect(errorStatus).toBeTruthy();
+
+		await page.evaluate(() => {
+			delete window.__mockExitCode;
+		});
+	});
+
+	test("chapter download killed by signal (exit code null) drains queue and cleans activeJobs", async () => {
+		const testUrl = "https://www.youtube.com/watch?v=dQw4w9WgXcQ";
+
+		await page.evaluate(() => {
+			// First chapter exits with null code (simulating killed by signal); second succeeds
+			window.__mockExitCode = (args) =>
+				args.some((a) => typeof a === "string" && a.includes("Killed Chapter"))
+					? null
+					: 0;
+			window.__mockMetadata = {
+				id: "dQw4w9WgXcQ",
+				title: "Killed Chapter Queue",
+				duration: 300,
+				chapters: [
+					{ start_time: 0, end_time: 30, title: "Killed Chapter" },
+					{ start_time: 30, end_time: 60, title: "Succeeding Chapter" },
+				],
+			};
+		});
+
+		await page.evaluate((url) => {
+			window.electronAPI.clipboard.writeText(url);
+		}, testUrl);
+
+		await page.click("#pasteUrl");
+		await waitForInfoPanel(page);
+
+		await triggerClick(page, "advancedVideoToggle");
+
+		await page.check("#chapter_cb_0");
+		await page.check("#chapter_cb_1");
+
+		await clearExecutedCommands(page);
+		await page.click("#downloadChaptersBtn");
+
+		// Second chapter must start despite first exiting with null code
+		await page.waitForFunction(() => {
+			const cmds = window.__executedCommands || [];
+			return cmds.some((cmd) => cmd.includes("%(title)s - 2. Succeeding Chapter.%(ext)s"));
+		});
+
+		const commands = await getExecutedCommands(page);
+		const succeedingCmd = commands.find((cmd) =>
+			cmd.includes("%(title)s - 2. Succeeding Chapter.%(ext)s"),
+		);
+		expect(succeedingCmd).toBeDefined();
+
+		await page.evaluate(() => {
+			delete window.__mockExitCode;
+		});
+	});
+
+	test("displays available subtitles, allows format selection, and downloads subtitles with download button", async () => {
+		const testUrl = "https://www.youtube.com/watch?v=dQw4w9WgXcQ";
+
+		await page.evaluate(() => {
+			window.__mockMetadata = {
+				...window.__mockMetadata,
+				subtitles: {
+					en: [{ ext: "vtt", name: "English" }],
+					es: [{ ext: "vtt", name: "Spanish" }],
+				},
+				automatic_captions: {},
+			};
+		});
+
+		await page.evaluate((url) => {
+			window.electronAPI.clipboard.writeText(url);
+		}, testUrl);
+
+		await page.click("#pasteUrl");
+		await waitForInfoPanel(page);
+
+		await triggerClick(page, "advancedVideoToggle");
+
+		const subSelect = page.locator("#subLanguageSelect");
+		await expect(subSelect).toBeEnabled();
+
+		const optionsCount = await page.locator("#subLanguageSelect option").count();
+		expect(optionsCount).toBe(3); // All Subtitles (2), English, Spanish
+
+		await page.selectOption("#subLanguageSelect", "es");
+		await page.selectOption("#subFormatSelect", "vtt");
+
+		const downloadBtn = page.locator("#downloadSubtitlesBtn");
+		await expect(downloadBtn).toBeEnabled();
+
+		await clearExecutedCommands(page);
+		await page.click("#downloadSubtitlesBtn");
+
+		await page.waitForFunction(() => {
+			const cmds = window.__executedCommands || [];
+			return cmds.some((cmd) => cmd.includes("--skip-download"));
+		});
+
+		const commands = await getExecutedCommands(page);
+		const subCmd = commands.find((cmd) => cmd.includes("--skip-download"));
+		expect(subCmd).toBeDefined();
+		expect(subCmd).toContain("--skip-download");
+		expect(subCmd).toContain("--write-subs");
+		expect(subCmd).toContain("--write-auto-subs");
+		expect(subCmd).toContain("--sub-format");
+		expect(subCmd).toContain("vtt/best");
+		expect(subCmd).toContain("--convert-subs");
+		expect(subCmd).toContain("vtt");
+		expect(subCmd).toContain("--sub-langs");
+		expect(subCmd).toContain("es");
+	});
+
+	test("download subtitles alongside video uses selected subtitle language and format", async () => {
+		const testUrl = "https://www.youtube.com/watch?v=dQw4w9WgXcQ";
+
+		await page.evaluate(() => {
+			window.__mockMetadata = {
+				...window.__mockMetadata,
+				subtitles: {
+					en: [{ ext: "vtt", name: "English" }],
+					fr: [{ ext: "vtt", name: "French" }],
+				},
+				automatic_captions: {},
+			};
+		});
+
+		await page.evaluate((url) => {
+			window.electronAPI.clipboard.writeText(url);
+		}, testUrl);
+
+		await page.click("#pasteUrl");
+		await waitForInfoPanel(page);
+
+		await triggerClick(page, "advancedVideoToggle");
+
+		await page.check("#subChecked");
+		await page.selectOption("#subLanguageSelect", "fr");
+		await page.selectOption("#subFormatSelect", "ass");
+
+		await clearExecutedCommands(page);
+		await triggerClick(page, "videoDownload");
+
+		await page.waitForFunction(() => {
+			const cmds = window.__executedCommands || [];
+			return cmds.length > 0;
+		});
+
+		const commands = await getExecutedCommands(page);
+		const downloadCmd = commands[commands.length - 1];
+
+		expect(downloadCmd).not.toContain("--skip-download");
+		expect(downloadCmd).toContain("--write-subs");
+		expect(downloadCmd).toContain("--write-auto-subs");
+		expect(downloadCmd).toContain("--sub-format");
+		expect(downloadCmd).toContain("ass/best");
+		expect(downloadCmd).toContain("--convert-subs");
+		expect(downloadCmd).toContain("ass");
+		expect(downloadCmd).toContain("--sub-langs");
+		expect(downloadCmd).toContain("fr");
+	});
+
+	test("downloading subtitles in .ass format resolves final file with .ass extension on completion", async () => {
+		const testUrl = "https://www.youtube.com/watch?v=dQw4w9WgXcQ";
+
+		await page.evaluate(() => {
+			window.__mockMetadata = {
+				...window.__mockMetadata,
+				subtitles: {
+					en: [{ ext: "vtt", name: "English" }],
+				},
+				automatic_captions: {},
+			};
+		});
+
+		await page.evaluate((url) => {
+			window.electronAPI.clipboard.writeText(url);
+		}, testUrl);
+
+		await page.click("#pasteUrl");
+		await waitForInfoPanel(page);
+
+		await triggerClick(page, "advancedVideoToggle");
+
+		await page.selectOption("#subFormatSelect", "ass");
+
+		await electronApp.evaluate(({ ipcMain }) => {
+			global.__lastShowFile = null;
+			ipcMain.prependListener("show-file", (_event, fullPath) => {
+				global.__lastShowFile = fullPath;
+			});
+		});
+
+		await clearExecutedCommands(page);
+		await page.click("#downloadSubtitlesBtn");
+
+		await page.waitForFunction(() => {
+			const openBtn = document.querySelector(".openFileBtn");
+			return openBtn && window.getComputedStyle(openBtn).display !== "none";
+		});
+
+		await page.locator(".openFileBtn").first().click();
+
+		const shownPath = await electronApp.evaluate(() => global.__lastShowFile);
+		expect(shownPath).toBeDefined();
+		expect(shownPath).toMatch(/\.ass$/);
+		expect(shownPath).not.toMatch(/\.vtt$/);
+	});
+
+	test("'All Subtitles' selection drops --write-auto-subs in command", async () => {
+		const testUrl = "https://www.youtube.com/watch?v=dQw4w9WgXcQ";
+
+		await page.evaluate(() => {
+			window.__mockMetadata = {
+				...window.__mockMetadata,
+				subtitles: {
+					en: [{ ext: "vtt", name: "English" }],
+					es: [{ ext: "vtt", name: "Spanish" }],
+				},
+				automatic_captions: {
+					fr: [{ ext: "vtt", name: "French" }],
+				},
+			};
+		});
+
+		await page.evaluate((url) => {
+			window.electronAPI.clipboard.writeText(url);
+		}, testUrl);
+
+		await page.click("#pasteUrl");
+		await waitForInfoPanel(page);
+
+		await triggerClick(page, "advancedVideoToggle");
+
+		await page.selectOption("#subLanguageSelect", "all");
+
+		await clearExecutedCommands(page);
+		await page.click("#downloadSubtitlesBtn");
+
+		await page.waitForFunction(() => {
+			const cmds = window.__executedCommands || [];
+			return cmds.some((cmd) => cmd.includes("--skip-download"));
+		});
+
+		const commands = await getExecutedCommands(page);
+		const subCmd = commands.find((cmd) => cmd.includes("--skip-download"));
+		expect(subCmd).toBeDefined();
+		expect(subCmd).toContain("--write-subs");
+		expect(subCmd).not.toContain("--write-auto-subs");
+		expect(subCmd).toContain("--sub-langs");
+		expect(subCmd).toContain("all");
+	});
+
+	test("subtitles download ignores trim slider range in filename template", async () => {
+		const testUrl = "https://www.youtube.com/watch?v=dQw4w9WgXcQ";
+
+		await page.evaluate(() => {
+			window.__mockMetadata = {
+				...window.__mockMetadata,
+				duration: 100,
+				subtitles: {
+					en: [{ ext: "vtt", name: "English" }],
+				},
+			};
+		});
+
+		await page.evaluate((url) => {
+			window.electronAPI.clipboard.writeText(url);
+		}, testUrl);
+
+		await page.click("#pasteUrl");
+		await waitForInfoPanel(page);
+
+		await triggerClick(page, "advancedVideoToggle");
+
+		// Set a trim range
+		await page.fill("#min-time", "00:10");
+		await page.fill("#max-time", "00:50");
+
+		await clearExecutedCommands(page);
+		await page.click("#downloadSubtitlesBtn");
+
+		await page.waitForFunction(() => {
+			const cmds = window.__executedCommands || [];
+			return cmds.some((cmd) => cmd.includes("--skip-download"));
+		});
+
+		const commands = await getExecutedCommands(page);
+		const subCmd = commands.find((cmd) => cmd.includes("--skip-download"));
+		expect(subCmd).toBeDefined();
+		expect(subCmd).not.toContain("--download-sections");
+		const oIndex = subCmd.indexOf("-o");
+		expect(oIndex).toBeGreaterThan(-1);
+		const templateArg = subCmd[oIndex + 1];
+		expect(templateArg).not.toContain("[00_10-00_50]");
+		expect(templateArg).toBe("%(title)s.%(ext)s");
+	});
+
+	test("pasting a playlist URL on homepage automatically redirects to playlist downloader", async () => {
+		const playlistUrl = "https://www.youtube.com/playlist?list=PL123456789";
+
+		await page.evaluate((url) => {
+			window.electronAPI.clipboard.writeText(url);
+		}, playlistUrl);
+
+		await page.click("#pasteUrl");
+
+		// Should switch to view-playlist
+		await page.waitForSelector("#view-playlist.active");
+		const isHomeActive = await page.$eval("#view-home", (el) => el.classList.contains("active"));
+		expect(isHomeActive).toBe(false);
+
+		// Playlist options should be visible and contain the URL
+		await page.waitForFunction(() => {
+			const options = document.getElementById("options");
+			return options && options.style.display === "block";
+		});
+
+		const displayedLink = await page.$eval("#link", (el) => el.textContent.trim());
+		expect(displayedLink).toBe(playlistUrl);
+	});
+
+	test("pasting a URL where yt-dlp reports playlist error redirects to playlist downloader", async () => {
+		const exoticUrl = "https://example.com/some/custom/path";
+
+		await page.evaluate(() => {
+			window.app._fetchVideoMetadata = async () => {
+				throw new Error("ERROR: This URL is a playlist, but --no-playlist was specified.");
+			};
+		});
+
+		await page.evaluate((url) => {
+			window.electronAPI.clipboard.writeText(url);
+		}, exoticUrl);
+
+		await page.click("#pasteUrl");
+
+		await page.waitForSelector("#view-playlist.active");
+		const isHomeActive = await page.$eval("#view-home", (el) => el.classList.contains("active"));
+		expect(isHomeActive).toBe(false);
+
+		await page.waitForFunction(() => {
+			const options = document.getElementById("options");
+			return options && options.style.display === "block";
+		});
+
+		const displayedLink = await page.$eval("#link", (el) => el.textContent.trim());
+		expect(displayedLink).toBe(exoticUrl);
+	});
+
+	test("pasting a youtu.be or shorts video link with list param stays on homepage", async () => {
+		const videoWithListUrl = "https://youtu.be/dQw4w9WgXcQ?list=PL123456789";
+
+		await page.evaluate((url) => {
+			window.electronAPI.clipboard.writeText(url);
+		}, videoWithListUrl);
+
+		await page.click("#pasteUrl");
+
+		// Should stay on view-home and show info panel
+		await waitForInfoPanel(page);
+		const isHomeActive = await page.$eval("#view-home", (el) => el.classList.contains("active"));
+		expect(isHomeActive).toBe(true);
+
+		const isPlaylistActive = await page.$eval("#view-playlist", (el) => el.classList.contains("active"));
+		expect(isPlaylistActive).toBe(false);
+	});
+
+	test("compatible mode forces mp4 container and passes scoped postprocessor args", async () => {
+		const testUrl = "https://www.youtube.com/watch?v=dQw4w9WgXcQ";
+
+		await page.evaluate((url) => {
+			window.electronAPI.clipboard.writeText(url);
+		}, testUrl);
+
+		await page.click("#pasteUrl");
+		await waitForInfoPanel(page);
+
+		// Open "More options"
+		await triggerClick(page, "advancedVideoToggle");
+
+		// Toggle compatible mode ON
+		await page.check("#compatibleModeChecked");
+
+		// Check that output format select is disabled and forced to mp4
+		const isDisabled = await page.$eval("#homeOutputFormatSelect", (el) => el.disabled);
+		const formatVal = await page.$eval("#homeOutputFormatSelect", (el) => el.value);
+		expect(isDisabled).toBe(true);
+		expect(formatVal).toBe("mp4");
+
+		await clearExecutedCommands(page);
+		await triggerClick(page, "videoDownload");
+
+		await page.waitForFunction(() => {
+			const cmds = window.__executedCommands || [];
+			return cmds.some((cmd) => cmd.includes("-f"));
+		});
+
+		const commands = await getExecutedCommands(page);
+		const downloadCmd = commands.find((cmd) => cmd.includes("-f"));
+		expect(downloadCmd).toBeDefined();
+		expect(downloadCmd).toContain("--merge-output-format");
+		expect(downloadCmd).toContain("mp4");
+		expect(downloadCmd).toContain("--recode-video");
+		expect(downloadCmd).toContain("Metadata+ffmpeg_o:-c:v libx264 -preset fast -crf 23 -c:a aac -b:a 128k");
+		expect(downloadCmd.join(" ")).not.toContain("ffmpeg:-c:v libx264");
+	});
+
+	async function startMockYtDlpUpdate(page) {
+		await page.evaluate(() => {
+			const listeners = {};
+			const stdoutCbs = [];
+			window.__mockUpdateController = {
+				emitStdout: (text) => stdoutCbs.forEach((cb) => cb(text)),
+				emitClose: (code) => (listeners["close"] || []).forEach((cb) => cb(code)),
+			};
+			window.__mockSpawn = () => {
+				const proc = {
+					stdout: { on: (e, cb) => { if (e === "data") stdoutCbs.push(cb); } },
+					stderr: { on: () => {} },
+					on: (e, cb) => {
+						listeners[e] = listeners[e] || [];
+						listeners[e].push(cb);
+						return proc;
+					},
+					once: (e, cb) => {
+						listeners[e] = listeners[e] || [];
+						listeners[e].push(cb);
+						return proc;
+					},
+					kill: () => {},
+				};
+				return proc;
+			};
+
+			const managedPath = window.electronAPI.join(
+				window.electronAPI.homedir(),
+				".ytDownloader",
+				window.electronAPI.platform() === "win32" ? "ytdlp.exe" : "ytdlp",
+			);
+			window.app._runBackgroundUpdate(managedPath, false);
+		});
+	}
+
+	test("yt-dlp update download shows centered blocking popup and blocks actions until finished", async () => {
+		const testUrl = "https://www.youtube.com/watch?v=dQw4w9WgXcQ";
+		await page.evaluate((url) => {
+			window.electronAPI.clipboard.writeText(url);
+		}, testUrl);
+		await startMockYtDlpUpdate(page);
+
+		// Version check alone must not show blocking popup
+		await page.evaluate(() => {
+			window.__mockUpdateController.emitStdout("Current version: 2026.11.20\nLatest version: 2026.11.25\n");
+		});
+		expect(await page.locator("#popupBox").isVisible()).toBe(false);
+
+		// Once update download starts, centered blocking popup appears
+		await page.evaluate(() => {
+			window.__mockUpdateController.emitStdout("Updating to nightly@2026.11.25...\n");
+		});
+
+		await expect(page.locator("#popupBox")).toBeVisible();
+		await expect(page.locator("#popup")).toBeVisible();
+		await expect(page.locator("#popupSvg")).toBeVisible();
+		await expect(page.locator("#popupActions")).toBeHidden();
+		await expect(page.locator("#popupMessage")).toHaveText("Updating yt-dlp");
+
+		// Popup is centered and covers the viewport to block pointer actions
+		const boxMetrics = await page.evaluate(() => {
+			const backdrop = document.getElementById("popupBox").getBoundingClientRect();
+			const modal = document.getElementById("popup").getBoundingClientRect();
+			return {
+				backdropW: backdrop.width,
+				backdropH: backdrop.height,
+				winW: window.innerWidth,
+				winH: window.innerHeight,
+				modalCenterX: modal.left + modal.width / 2,
+				modalCenterY: modal.top + modal.height / 2,
+			};
+		});
+		expect(boxMetrics.backdropW).toBe(boxMetrics.winW);
+		expect(boxMetrics.backdropH).toBe(boxMetrics.winH);
+		expect(Math.abs(boxMetrics.modalCenterX - boxMetrics.winW / 2)).toBeLessThan(2);
+		expect(Math.abs(boxMetrics.modalCenterY - boxMetrics.winH / 2)).toBeLessThan(2);
+
+		// Pointer clicks behind overlay and Ctrl+V / getInfo are blocked while updating
+		await clearExecutedCommands(page);
+		await expect(page.click("#pasteUrl", { timeout: 400 })).rejects.toThrow();
+		await page.keyboard.press("Control+v");
+		await page.evaluate((url) => window.app.getInfo(url), testUrl);
+		expect(await getExecutedCommands(page, 0)).toEqual([]);
+
+		// Completing the update hides the blocking popup and restores normal actions
+		await page.evaluate(() => {
+			window.__mockUpdateController.emitStdout("Updated yt-dlp to nightly@2026.11.25\n");
+			window.__mockUpdateController.emitClose(0);
+		});
+
+		await expect(page.locator("#popupBox")).toBeHidden();
+		const isUpdatingAfter = await page.evaluate(() => window.app.state.isUpdatingYtDlp);
+		expect(isUpdatingAfter).toBe(false);
+
+		await page.click("#pasteUrl");
+		await waitForInfoPanel(page);
+	});
+
+	test("yt-dlp update failure unblocks centered popup cleanly", async () => {
+		await startMockYtDlpUpdate(page);
+		await page.evaluate(() => {
+			window.__mockUpdateController.emitStdout("Updating to nightly@2026.11.25...\n");
+		});
+
+		await expect(page.locator("#popupBox")).toBeVisible();
+
+		await page.evaluate(() => {
+			window.__mockUpdateController.emitClose(1);
+		});
+
+		await expect(page.locator("#popupBox")).toBeHidden();
+		const isUpdatingAfter = await page.evaluate(() => window.app.state.isUpdatingYtDlp);
+		expect(isUpdatingAfter).toBe(false);
+	});
+});
+
